@@ -15,7 +15,7 @@
 import { DerivedStringProperty, type ReadOnlyProperty, type TReadOnlyProperty } from "scenerystack/axon";
 import { optionize } from "scenerystack/phet-core";
 import { StringUtils } from "scenerystack/phetcommon";
-import { Text, VBox } from "scenerystack/scenery";
+import { PEER_PRIMARY_SIBLING, Text, VBox } from "scenerystack/scenery";
 import { PhetColorScheme, PhetFont } from "scenerystack/scenery-phet";
 import { Panel, type PanelOptions, TextPushButton } from "scenerystack/sun";
 import { ScoreDisplayStars, VegasStrings } from "scenerystack/vegas";
@@ -35,6 +35,8 @@ type SelfOptions = {
 export type RoundCompletedPanelOptions = SelfOptions & PanelOptions;
 
 export class RoundCompletedPanel extends Panel {
+  private readonly continueButton: TextPushButton;
+
   public constructor(
     levelProperty: TReadOnlyProperty<number>,
     scoreProperty: ReadOnlyProperty<number>,
@@ -74,28 +76,43 @@ export class RoundCompletedPanel extends Panel {
       (pattern, score) => StringUtils.format(pattern, score, perfectScore),
     );
 
+    const scoreText = new Text(scoreStringProperty, {
+      font: INFO_FONT,
+      maxWidth,
+      tagName: "p",
+      innerContent: scoreStringProperty,
+    });
+    const continueButton = new TextPushButton(VegasStrings.continue, {
+      listener: continueFunction,
+      font: options.buttonFont,
+      baseColor: PhetColorScheme.BUTTON_YELLOW,
+      maxWidth,
+      ariaDescribedbyAssociations: [
+        {
+          otherNode: scoreText,
+          thisElementName: PEER_PRIMARY_SIBLING,
+          otherElementName: PEER_PRIMARY_SIBLING,
+        },
+      ],
+    });
     const content = new VBox({
       spacing: Y_SPACING,
       children: [
-        new Text(titleStringProperty, { font: TITLE_FONT, maxWidth }),
+        new Text(titleStringProperty, { font: TITLE_FONT, maxWidth, tagName: "h2", innerContent: titleStringProperty }),
         new ScoreDisplayStars(scoreProperty, {
           numberOfStars,
           perfectScore,
           starNodeOptions: { starShapeOptions: { innerRadius: STAR_DIAMETER / 4, outerRadius: STAR_DIAMETER / 2 } },
           maxWidth,
         }),
-        new Text(levelStringProperty, { font: INFO_FONT, maxWidth }),
-        new Text(scoreStringProperty, { font: INFO_FONT, maxWidth }),
-        new TextPushButton(VegasStrings.continue, {
-          listener: continueFunction,
-          font: options.buttonFont,
-          baseColor: PhetColorScheme.BUTTON_YELLOW,
-          maxWidth,
-        }),
+        new Text(levelStringProperty, { font: INFO_FONT, maxWidth, tagName: "p", innerContent: levelStringProperty }),
+        scoreText,
+        continueButton,
       ],
     });
 
     super(content, options);
+    this.continueButton = continueButton;
 
     this.disposeRoundCompletedPanel = () => {
       content.disposeSubtree();
@@ -106,6 +123,10 @@ export class RoundCompletedPanel extends Panel {
   }
 
   private readonly disposeRoundCompletedPanel: () => void;
+
+  public focusContinue(): void {
+    this.continueButton.focus();
+  }
 
   public override dispose(): void {
     this.disposeRoundCompletedPanel();

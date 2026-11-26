@@ -382,12 +382,6 @@ export class ChallengeScreenView extends ScreenView {
     });
 
     this.children = [levelSelection, round, resetAllButton];
-    model.levelProperty.link((level) => {
-      levelSelection.visible = level === null;
-      round.visible = level !== null;
-      resetAllButton.visible = level === null;
-    });
-
     this.addChild(
       new Node({
         pdomOrder: [
@@ -414,7 +408,11 @@ export class ChallengeScreenView extends ScreenView {
       model.scoreProperty,
       PERFECT_SCORE,
       NUMBER_OF_STARS,
-      () => model.leaveLevel(),
+      () => {
+        const level = model.levelNumberProperty.value;
+        model.leaveLevel();
+        levelButtons.focusLevelSelectionButton(level);
+      },
       {
         cornerRadius: PANEL_CORNER_RADIUS,
         buttonFont: new PhetFont(CHALLENGE_SCREEN_VIEW_SETTINGS.LEVEL_COMPLETED_NODE_FONT_SIZE),
@@ -425,10 +423,21 @@ export class ChallengeScreenView extends ScreenView {
     roundCompletedPanel.localBoundsProperty.link(() => {
       roundCompletedPanel.center = this.layoutBounds.center;
     });
-    model.roundCompleteProperty.link((complete) => {
-      roundCompletedPanel.visible = complete;
-    });
     this.addChild(roundCompletedPanel);
+    Multilink.multilink([model.levelProperty, model.roundCompleteProperty], (level, complete) => {
+      const showResults = level !== null && complete;
+      const resultsOpened = showResults && !roundCompletedPanel.visible;
+      if (resultsOpened) {
+        round.interruptSubtreeInput();
+      }
+      levelSelection.visible = level === null;
+      round.visible = level !== null && !complete;
+      resetAllButton.visible = level === null;
+      roundCompletedPanel.visible = showResults;
+      if (resultsOpened) {
+        roundCompletedPanel.focusContinue();
+      }
+    });
   }
 }
 

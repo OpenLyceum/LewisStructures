@@ -137,6 +137,27 @@ test.describe("Resonance screen by keyboard", () => {
 });
 
 test.describe("Challenge screen by keyboard", () => {
+  test("finishing a round focuses Continue and removes the board controls", async ({ page }) => {
+    await page.goto("/?screens=3&ea&listenerOrder=random&randomSeed=20261126");
+    const level = page.getByRole("button", { name: "Level 1: Single bonds" });
+    const hint = page.getByRole("button", { name: "Hint", exact: true });
+    const next = page.getByRole("button", { name: "Next", exact: true });
+    await level.press("Enter");
+    for (let problem = 0; problem < 5; problem++) {
+      for (let i = 0; i < 5; i++) {
+        await hint.press("Enter");
+      }
+      await next.press("Enter");
+    }
+    const continueButton = page.getByRole("button", { name: "Continue", exact: true });
+    await expect(continueButton).toBeFocused();
+    await expect(continueButton).toHaveAccessibleDescription(/Score.*0.*20/i);
+    await expect(page.getByRole("button", { name: "Clear", exact: true })).toHaveCount(0);
+    await expect(next).toHaveCount(0);
+    await page.keyboard.press("Enter");
+    await expect(level).toBeFocused();
+  });
+
   test("starts level 1, reveals the answer through hints, checks it and moves on", async ({ page }) => {
     await recordAnnouncements(page);
     await page.goto("/?screens=3&ea");
