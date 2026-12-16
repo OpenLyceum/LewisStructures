@@ -40,7 +40,10 @@ Architecture and the decisions behind it. The chemistry is in [`model.md`](model
 - Keys are defined once in `LewisStructuresHotkeyData` and reused by the listener and the help
   dialog. The help dialog's icon factory only has some letters (no U) and no Ctrl key, so the
   unpaired electron is **D** and the Undo/Redo rows are drawn by hand in
-  `BoardKeyboardHelpSection`.
+  `BoardKeyboardHelpSection`. `LewisStructuresHotkeyData.ROTATE_MODEL` likewise drives
+  `ShapeViewNode`'s arrow-key rotation and renders in the 3D shape model help section
+  (`createShapeKeyboardHelpSection`) of both `BuildKeyboardHelpContent` and
+  `ChallengeKeyboardHelpContent`.
 - Every edit is announced with the atom's electrons, formal charge and status, the electrons left,
   and "Every rule is met" when the drawing becomes complete. Sentences are built in
   `boardDescriptions.ts` from localised patterns; plurals are avoided with "label: count"
@@ -59,6 +62,22 @@ Architecture and the decisions behind it. The chemistry is in [`model.md`](model
   SpectroscopyLab/MolScope canvas renderer the plan first named: one centre has at most seven
   atoms and six lobes, so rebuilding a few nodes and sorting them by depth on each turn is enough,
   and it avoids bringing in about a thousand lines of renderer and molecule model.
+  `ShapePreviewNode` looks up localized geometry names directly against the typed
+  `VseprCenter["molecularGeometry"] | VseprCenter["electronGeometry"]` union from `vsepr.ts`.
+
+## Challenge round completion and disposal
+
+- Vegas `LevelCompletedNode` (SceneryStack 3.0.0) never disposes its `"Level N"`
+  `DerivedProperty`, which stays linked to `VegasStrings.label.level` and retains each disposed
+  panel (~0.6 MiB per completed round). `ChallengeScreenView` therefore replaces it with a
+  sim-owned `src/challenge/view/RoundCompletedPanel.ts` built once and toggled on
+  `model.roundCompleteProperty`, with its title, level, and score strings derived from model
+  Properties and disposed cleanly on teardown.
+- When a round ends, `ChallengeScreenView` interrupts subtree input on the active board
+  (`round.interruptSubtreeInput()`), hides the completed round board (`round.visible = false`),
+  shows `RoundCompletedPanel`, and moves focus to its Continue button (`focusContinue()`, paired
+  with `aria-describedby` pointing to the score readout). Pressing Continue leaves the level and
+  restores focus to that level's selection button (`levelButtons.focusLevelSelectionButton`).
 
 ## Layout decisions
 
@@ -69,3 +88,21 @@ Architecture and the decisions behind it. The chemistry is in [`model.md`](model
   drawing.
 - In species mode the electron count comes from the formula, so it is there before any atom is
   drawn; the checklist compares the atoms with the formula first so the two never disagree.
+
+## Testing
+
+Requires Node >= 26 (`engines.node` / `devEngines.runtime`).
+
+- **Unit & leak tests** (`npm test`, Vitest with `happy-dom` and `--expose-gc`): pure model tests
+  under `tests/common/`, screen model tests in `tests/build/BuildModel.test.ts` and
+  `tests/challenge/ChallengeModel.test.ts`, and disposal checks in `tests/memory-leak.test.ts`
+  (covering runtime models/views including `RoundCompletedPanel`, plus an
+  `expectNoListenerGrowth` regression verifying round completion adds no listeners to
+  `VegasStrings`).
+- **Architecture & Biome plugins:** `tests/architecture.node-test.ts` and
+  `tests/biome-plugins.node-test.ts` (`npm run test:architecture`), plus `npm run check:architecture`
+  and `npm run check:unused`.
+- **Browser, fuzz & soak:** `tests/browser/keyboard.spec.ts` and
+  `tests/browser/review-regressions.spec.ts` (`npm run test:browser`),
+  `tests/fuzz/fuzz.spec.ts` (`npm run test:fuzz`), and headless/browser memory soaks in
+  `tests/soak/headless.soak.ts` and `tests/soak/browser.spec.ts` (`npm run test:soak`).
