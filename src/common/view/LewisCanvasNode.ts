@@ -258,7 +258,10 @@ export class LewisCanvasNode extends Node {
     });
   }
 
-  /** Drags a rubber band from the atom; dropping on another atom bonds them. */
+  /**
+   * Drags a rubber band from the atom; dropping on another atom bonds them. Pointer-only, like the
+   * move listener above: BoardKeyboardController bonds the selected atom with B.
+   */
   private createBondListener(atom: LewisAtom): DragListener {
     let startGlobal = Vector2.ZERO;
     let moved = false;

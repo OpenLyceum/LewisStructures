@@ -77,6 +77,8 @@ export class ShapeViewNode extends Node {
     this.children = [background, this.scene];
     this.scene.pickable = false;
 
+    // Pointer-only: arrows rotate the model via LewisStructuresHotkeyData.ROTATE_MODEL below, the
+    // binding the keyboard help renders. A RichDragListener would bind the same keys twice.
     let last = Vector2.ZERO;
     background.addInputListener(
       new DragListener({
