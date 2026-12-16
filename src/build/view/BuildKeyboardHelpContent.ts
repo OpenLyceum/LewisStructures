@@ -1,13 +1,14 @@
 /**
  * BuildKeyboardHelpContent.ts
  *
- * Keyboard-help dialog for the Build screen: the drawing board's keys on the left; the element
+ * Keyboard-help dialog for the Build screen: the drawing board's keys and charge spinner on the left; the element
  * palette, the 3D shape model, menus, checkboxes and buttons on the right.
  */
 
 import {
   BasicActionsKeyboardHelpSection,
   ComboBoxKeyboardHelpSection,
+  SpinnerControlsKeyboardHelpSection,
   TwoColumnKeyboardHelpContent,
 } from "scenerystack/scenery-phet";
 import {
@@ -19,7 +20,7 @@ import {
 export class BuildKeyboardHelpContent extends TwoColumnKeyboardHelpContent {
   public constructor() {
     super(
-      [createBoardKeyboardHelpSection()],
+      [createBoardKeyboardHelpSection(), new SpinnerControlsKeyboardHelpSection({ includeSmallerStepsRow: false })],
       [
         createPaletteKeyboardHelpSection(),
         createShapeKeyboardHelpSection(),
