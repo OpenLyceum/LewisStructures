@@ -21,8 +21,7 @@ import type { StructureData } from "./StructureData.js";
 
 /** One end of a curved arrow: a lone pair on an atom, or the pair of a bond (by bond index). */
 export type ArrowEnd =
-  | { readonly kind: "lonePair"; readonly atom: number }
-  | { readonly kind: "bond"; readonly bond: number };
+  { readonly kind: "lonePair"; readonly atom: number } | { readonly kind: "bond"; readonly bond: number };
 
 export type ResonanceArrow = { readonly from: ArrowEnd; readonly to: ArrowEnd };
 

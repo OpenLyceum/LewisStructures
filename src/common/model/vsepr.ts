@@ -31,15 +31,7 @@ type MolecularGeometry =
 
 /** Ideal bond angles as shown to students: exact where the geometry fixes them, "<" where lone pairs squeeze them. */
 export type AngleText =
-  | "180"
-  | "120"
-  | "lessThan120"
-  | "109.5"
-  | "lessThan109.5"
-  | "90And120"
-  | "lessThan90And120"
-  | "lessThan90"
-  | "90";
+  "180" | "120" | "lessThan120" | "109.5" | "lessThan109.5" | "90And120" | "lessThan90And120" | "lessThan90" | "90";
 
 export type VseprCenter = {
   readonly atom: number;

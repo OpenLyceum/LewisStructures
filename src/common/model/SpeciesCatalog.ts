@@ -13,13 +13,7 @@ import type { ElementSymbol } from "./ElementData.js";
 import type { StructureData } from "./StructureData.js";
 
 export type SpeciesCategory =
-  | "simple"
-  | "multipleBonds"
-  | "ions"
-  | "resonance"
-  | "expanded"
-  | "incomplete"
-  | "radicals";
+  "simple" | "multipleBonds" | "ions" | "resonance" | "expanded" | "incomplete" | "radicals";
 
 export const SPECIES_CATEGORIES: readonly SpeciesCategory[] = [
   "simple",
