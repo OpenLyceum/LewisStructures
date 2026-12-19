@@ -66,7 +66,7 @@ export class ElementTileNode extends Node {
       center: background.center,
       maxWidth: TILE_SIZE - ELEMENT_PALETTE_NODE_SETTINGS.SYMBOL_MAX_WIDTH_OFFSET,
     });
-    const a11y = StringManager.getInstance().getBoardA11yStrings();
+    const a11y = StringManager.getInstance().getA11yStrings().common.board;
     super({
       children: [background, symbol],
       cursor: "pointer",

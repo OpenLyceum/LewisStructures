@@ -158,117 +158,6 @@
       "tooLarge": "Este dibujo es demasiado grande para comprobarlo."
     }
   },
-  "a11y": {
-    "board": {
-      "name": "Tablero de dibujo",
-      "helpText": "Las flechas pasan de un átomo a otro. L añade un par solitario, D un electrón desapareado, B empieza un enlace, G mueve el átomo, Supr lo elimina. Añade átomos con la paleta de elementos.",
-      "empty": "El tablero está vacío. Añade átomos con la paleta de elementos.",
-      "atomPattern": "{{label}}, {{element}}. {{bonds}}. {{electrons}}. {{status}}.",
-      "noBonds": "Sin enlaces",
-      "bondsPattern": "Enlazado a {{list}}",
-      "bondItemPattern": "{{atom}} por un enlace {{order}}",
-      "single": "sencillo",
-      "double": "doble",
-      "triple": "triple",
-      "and": "y",
-      "electronsPattern": "{{lonePairs}}{{unpaired}}, {{count}} electrones, carga formal {{charge}}",
-      "noLonePairs": "ningún par solitario",
-      "oneLonePair": "1 par solitario",
-      "lonePairsPattern": "{{count}} pares solitarios",
-      "unpairedPart": " y un electrón desapareado",
-      "status": {
-        "duet": "Dueto completo",
-        "octet": "Octeto completo",
-        "incompleteAllowed": "Octeto incompleto, permitido para este elemento",
-        "expanded": "Octeto expandido",
-        "radical": "Tiene el electrón desapareado",
-        "short": "Le faltan electrones",
-        "over": "Demasiados electrones"
-      },
-      "lonePairAddedPattern": "Par solitario añadido a {{atom}}.",
-      "lonePairRemovedPattern": "Par solitario quitado de {{atom}}.",
-      "noLonePairPattern": "{{atom}} no tiene ningún par solitario que quitar.",
-      "lonePairLimitPattern": "{{atom}} no puede tener más pares solitarios.",
-      "unpairedAddedPattern": "Electrón desapareado añadido a {{atom}}.",
-      "unpairedRemovedPattern": "Electrón desapareado quitado de {{atom}}.",
-      "atomAddedPattern": "{{atom}} añadido.",
-      "atomAddedBondedPattern": "{{atom}} añadido, enlazado a {{anchor}}.",
-      "atomDeletedPattern": "{{atom}} eliminado.",
-      "bondModePattern": "Enlace desde {{atom}}. Elige un compañero con las flechas y pulsa Intro, o 1, 2 o 3 para el orden de enlace. Escape cancela.",
-      "noPartner": "No hay ningún otro átomo con el que enlazar.",
-      "partnerPattern": "Compañero {{atom}}, {{bond}}.",
-      "currentBondPattern": "actualmente un enlace {{order}}",
-      "notBonded": "aún sin enlazar",
-      "bondSetPattern": "{{a}} con {{b}}: enlace {{order}}.",
-      "bondRemovedPattern": "Enlace entre {{a}} y {{b}} eliminado.",
-      "bondCancelled": "Enlace cancelado.",
-      "grabbedPattern": "Moviendo {{atom}}. Las flechas lo mueven; Intro lo suelta.",
-      "droppedPattern": "{{atom}} soltado.",
-      "edge": "No hay ningún átomo en esa dirección.",
-      "undone": "Deshecho.",
-      "redone": "Rehecho.",
-      "nothingToUndo": "Nada que deshacer.",
-      "nothingToRedo": "Nada que rehacer.",
-      "leftPattern": "Electrones por colocar: {{count}}.",
-      "allPlaced": "Todos los electrones están colocados.",
-      "overPattern": "Demasiados electrones: {{count}} de más.",
-      "detailsSpeciesPattern": "Dibujando {{name}}, {{formula}}. {{atoms}} {{budget}} {{hint}}",
-      "detailsFreePattern": "Construcción libre, carga {{charge}}. {{atoms}} {{budget}} {{hint}}",
-      "atomCountPattern": "Átomos en el tablero: {{count}}.",
-      "tilePattern": "Añadir {{element}}",
-      "tileHelp": "Añade el átomo junto al átomo seleccionado, enlazado a él, o en el centro de un tablero vacío."
-    },
-    "build": {
-      "screenSummary": {
-        "playArea": "El área de juego tiene un tablero donde construyes una estructura de Lewis con átomos, enlaces, pares solitarios y electrones desapareados, y una paleta de elementos al lado.",
-        "controlArea": "El área de control tiene el selector de molécula, el recuento de electrones de valencia, una lista de las reglas, los botones Comprobar y Ver respuesta, y Restablecer todo.",
-        "interactionHint": "Elige una molécula, añade átomos desde la paleta, enlázalos y luego añade pares solitarios hasta colocar todos los electrones."
-      },
-      "controls": {
-        "palette": "Paleta de elementos"
-      }
-    },
-    "resonance": {
-      "screenSummary": {
-        "playArea": "El área de juego muestra una forma de resonancia de la molécula o ion elegido, su híbrido o un esqueleto para completar, con una galería de todas sus formas de resonancia.",
-        "controlArea": "El área de control tiene el selector de molécula, la elección de vista, botones para recorrer las formas y Restablecer todo.",
-        "interactionHint": "Elige un ion como el nitrato, recorre sus formas con Forma siguiente y luego cambia a Híbrido."
-      },
-      "cardPattern": "Forma {{number}}, {{rank}}. {{description}}",
-      "formDescriptionPattern": "{{bonds}}. Cargas formales: {{charges}}.",
-      "allSingle": "Solo enlaces sencillos",
-      "multipleBondPattern": "Enlace {{order}} {{a}}–{{b}}",
-      "noCharges": "ninguna",
-      "chargeItemPattern": "{{atom}} {{charge}}",
-      "detailsFormPattern": "{{name}}, {{formula}}. Forma {{number}} de {{count}}, {{rank}}. {{description}} {{arrows}}",
-      "detailsHybridPattern": "{{name}}, {{formula}}. Híbrido: {{bonds}}. Cargas formales medias: {{charges}}.",
-      "detailsDrawPattern": "{{name}}, {{formula}}. Dibujando una forma de resonancia sobre el esqueleto. {{budget}} {{hint}}",
-      "hybridBondPattern": "{{a}}–{{b}}, orden de enlace {{order}}"
-    },
-    "challenge": {
-      "screenSummary": {
-        "playArea": "El área de juego muestra los niveles o, durante una ronda, el problema: una fórmula que dibujar en el tablero con la paleta de elementos.",
-        "controlArea": "El área de control tiene la puntuación y el nivel, los botones Pista, Comprobar y Siguiente, y Restablecer todo.",
-        "interactionHint": "Elige un nivel, dibuja cada estructura y pulsa Comprobar. Cada pista cuesta un punto."
-      },
-      "levelButtonPattern": "Nivel {{number}}: {{name}}",
-      "levelButtonHelp": "Empieza una ronda de cinco problemas.",
-      "selectingLevel": "Eligiendo un nivel.",
-      "detailsPattern": "Nivel {{level}}, problema {{number}} de {{count}}, puntuación {{score}}. Dibuja {{name}}, {{formula}}. Pistas usadas: {{hints}}. {{state}}",
-      "solved": "Resuelto.",
-      "roundComplete": "Ronda terminada."
-    }
-  },
-  "preferences": {
-    "title": "Simulación",
-    "octetPolicy": "Octetos expandidos (P, S, Cl y más abajo)",
-    "acceptBoth": "Ambas: las cargas formales menores son mejores, las respuestas con octeto también son correctas",
-    "octetFirst": "Octeto primero: expandir solo si no hay otra manera",
-    "minimizeFormalCharge": "Cargas formales menores, aunque se expanda un octeto",
-    "octetPolicyNote": "Los libros no coinciden en iones como SO<sub>4</sub><sup>2−</sup>: OpenStax minimiza la carga formal (dos S=O), mientras que el enfoque del octeto mantiene cuatro enlaces S–O.",
-    "octetRings": "Mostrar anillos de octeto alrededor de los átomos",
-    "allFormalCharges": "Mostrar cargas formales nulas"
-  },
   "keyboardHelp": {
     "boardSection": "Tablero de dibujo",
     "paletteSection": "Paleta de elementos",
@@ -397,5 +286,118 @@
       "lessThan90": "algo menos de 90°",
       "a90": "90° y 180°"
     }
+  },
+  "a11y": {
+    "build": {
+      "screenSummary": {
+        "playArea": "El área de juego tiene un tablero donde construyes una estructura de Lewis con átomos, enlaces, pares solitarios y electrones desapareados, y una paleta de elementos al lado.",
+        "controlArea": "El área de control tiene el selector de molécula, el recuento de electrones de valencia, una lista de las reglas, los botones Comprobar y Ver respuesta, y Restablecer todo.",
+        "interactionHint": "Elige una molécula, añade átomos desde la paleta, enlázalos y luego añade pares solitarios hasta colocar todos los electrones."
+      },
+      "controls": {
+        "palette": "Paleta de elementos"
+      }
+    },
+    "resonance": {
+      "screenSummary": {
+        "playArea": "El área de juego muestra una forma de resonancia de la molécula o ion elegido, su híbrido o un esqueleto para completar, con una galería de todas sus formas de resonancia.",
+        "controlArea": "El área de control tiene el selector de molécula, la elección de vista, botones para recorrer las formas y Restablecer todo.",
+        "interactionHint": "Elige un ion como el nitrato, recorre sus formas con Forma siguiente y luego cambia a Híbrido."
+      },
+      "cardPattern": "Forma {{number}}, {{rank}}. {{description}}",
+      "formDescriptionPattern": "{{bonds}}. Cargas formales: {{charges}}.",
+      "allSingle": "Solo enlaces sencillos",
+      "multipleBondPattern": "Enlace {{order}} {{a}}–{{b}}",
+      "noCharges": "ninguna",
+      "chargeItemPattern": "{{atom}} {{charge}}",
+      "detailsFormPattern": "{{name}}, {{formula}}. Forma {{number}} de {{count}}, {{rank}}. {{description}} {{arrows}}",
+      "detailsHybridPattern": "{{name}}, {{formula}}. Híbrido: {{bonds}}. Cargas formales medias: {{charges}}.",
+      "detailsDrawPattern": "{{name}}, {{formula}}. Dibujando una forma de resonancia sobre el esqueleto. {{budget}} {{hint}}",
+      "hybridBondPattern": "{{a}}–{{b}}, orden de enlace {{order}}"
+    },
+    "challenge": {
+      "screenSummary": {
+        "playArea": "El área de juego muestra los niveles o, durante una ronda, el problema: una fórmula que dibujar en el tablero con la paleta de elementos.",
+        "controlArea": "El área de control tiene la puntuación y el nivel, los botones Pista, Comprobar y Siguiente, y Restablecer todo.",
+        "interactionHint": "Elige un nivel, dibuja cada estructura y pulsa Comprobar. Cada pista cuesta un punto."
+      },
+      "levelButtonPattern": "Nivel {{number}}: {{name}}",
+      "levelButtonHelp": "Empieza una ronda de cinco problemas.",
+      "selectingLevel": "Eligiendo un nivel.",
+      "detailsPattern": "Nivel {{level}}, problema {{number}} de {{count}}, puntuación {{score}}. Dibuja {{name}}, {{formula}}. Pistas usadas: {{hints}}. {{state}}",
+      "solved": "Resuelto.",
+      "roundComplete": "Ronda terminada."
+    },
+    "common": {
+      "board": {
+        "name": "Tablero de dibujo",
+        "helpText": "Las flechas pasan de un átomo a otro. L añade un par solitario, D un electrón desapareado, B empieza un enlace, G mueve el átomo, Supr lo elimina. Añade átomos con la paleta de elementos.",
+        "empty": "El tablero está vacío. Añade átomos con la paleta de elementos.",
+        "atomPattern": "{{label}}, {{element}}. {{bonds}}. {{electrons}}. {{status}}.",
+        "noBonds": "Sin enlaces",
+        "bondsPattern": "Enlazado a {{list}}",
+        "bondItemPattern": "{{atom}} por un enlace {{order}}",
+        "single": "sencillo",
+        "double": "doble",
+        "triple": "triple",
+        "and": "y",
+        "electronsPattern": "{{lonePairs}}{{unpaired}}, {{count}} electrones, carga formal {{charge}}",
+        "noLonePairs": "ningún par solitario",
+        "oneLonePair": "1 par solitario",
+        "lonePairsPattern": "{{count}} pares solitarios",
+        "unpairedPart": " y un electrón desapareado",
+        "status": {
+          "duet": "Dueto completo",
+          "octet": "Octeto completo",
+          "incompleteAllowed": "Octeto incompleto, permitido para este elemento",
+          "expanded": "Octeto expandido",
+          "radical": "Tiene el electrón desapareado",
+          "short": "Le faltan electrones",
+          "over": "Demasiados electrones"
+        },
+        "lonePairAddedPattern": "Par solitario añadido a {{atom}}.",
+        "lonePairRemovedPattern": "Par solitario quitado de {{atom}}.",
+        "noLonePairPattern": "{{atom}} no tiene ningún par solitario que quitar.",
+        "lonePairLimitPattern": "{{atom}} no puede tener más pares solitarios.",
+        "unpairedAddedPattern": "Electrón desapareado añadido a {{atom}}.",
+        "unpairedRemovedPattern": "Electrón desapareado quitado de {{atom}}.",
+        "atomAddedPattern": "{{atom}} añadido.",
+        "atomAddedBondedPattern": "{{atom}} añadido, enlazado a {{anchor}}.",
+        "atomDeletedPattern": "{{atom}} eliminado.",
+        "bondModePattern": "Enlace desde {{atom}}. Elige un compañero con las flechas y pulsa Intro, o 1, 2 o 3 para el orden de enlace. Escape cancela.",
+        "noPartner": "No hay ningún otro átomo con el que enlazar.",
+        "partnerPattern": "Compañero {{atom}}, {{bond}}.",
+        "currentBondPattern": "actualmente un enlace {{order}}",
+        "notBonded": "aún sin enlazar",
+        "bondSetPattern": "{{a}} con {{b}}: enlace {{order}}.",
+        "bondRemovedPattern": "Enlace entre {{a}} y {{b}} eliminado.",
+        "bondCancelled": "Enlace cancelado.",
+        "grabbedPattern": "Moviendo {{atom}}. Las flechas lo mueven; Intro lo suelta.",
+        "droppedPattern": "{{atom}} soltado.",
+        "edge": "No hay ningún átomo en esa dirección.",
+        "undone": "Deshecho.",
+        "redone": "Rehecho.",
+        "nothingToUndo": "Nada que deshacer.",
+        "nothingToRedo": "Nada que rehacer.",
+        "leftPattern": "Electrones por colocar: {{count}}.",
+        "allPlaced": "Todos los electrones están colocados.",
+        "overPattern": "Demasiados electrones: {{count}} de más.",
+        "detailsSpeciesPattern": "Dibujando {{name}}, {{formula}}. {{atoms}} {{budget}} {{hint}}",
+        "detailsFreePattern": "Construcción libre, carga {{charge}}. {{atoms}} {{budget}} {{hint}}",
+        "atomCountPattern": "Átomos en el tablero: {{count}}.",
+        "tilePattern": "Añadir {{element}}",
+        "tileHelp": "Añade el átomo junto al átomo seleccionado, enlazado a él, o en el centro de un tablero vacío."
+      }
+    }
+  },
+  "preferences": {
+    "title": "Simulación",
+    "octetPolicy": "Octetos expandidos (P, S, Cl y más abajo)",
+    "acceptBoth": "Ambas: las cargas formales menores son mejores, las respuestas con octeto también son correctas",
+    "octetFirst": "Octeto primero: expandir solo si no hay otra manera",
+    "minimizeFormalCharge": "Cargas formales menores, aunque se expanda un octeto",
+    "octetPolicyNote": "Los libros no coinciden en iones como SO<sub>4</sub><sup>2−</sup>: OpenStax minimiza la carga formal (dos S=O), mientras que el enfoque del octeto mantiene cuatro enlaces S–O.",
+    "octetRings": "Mostrar anillos de octeto alrededor de los átomos",
+    "allFormalCharges": "Mostrar cargas formales nulas"
   }
 }

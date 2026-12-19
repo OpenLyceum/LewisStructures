@@ -23,17 +23,17 @@ function lookup(map: object, key: string): TReadOnlyProperty<string> {
 
 /** The localised name of a species ("nitrate"). */
 export function speciesName(species: Species): TReadOnlyProperty<string> {
-  return lookup(StringManager.getInstance().getSpeciesNames(), species.id);
+  return lookup(StringManager.getInstance().getSpeciesStrings(), species.id);
 }
 
 /** The localised name of an element ("oxygen"). */
 export function elementName(element: ElementSymbol): TReadOnlyProperty<string> {
-  return lookup(StringManager.getInstance().getElementNames(), element);
+  return lookup(StringManager.getInstance().getElementsStrings(), element);
 }
 
 /** The localised name of a category, or of free build. */
 export function categoryName(category: CategoryChoice | SpeciesCategory): TReadOnlyProperty<string> {
-  return lookup(StringManager.getInstance().getCategoryNames(), category);
+  return lookup(StringManager.getInstance().getCategoriesStrings(), category);
 }
 
 const displayCache = new Map<Species, TReadOnlyProperty<string>>();

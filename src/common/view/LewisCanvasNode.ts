@@ -58,7 +58,7 @@ export class LewisCanvasNode extends Node {
   private readonly disposeLewisCanvasNode: () => void;
 
   public constructor(drawing: DrawingModel, width: number, height: number, display: LewisCanvasDisplayOptions) {
-    const a11y = StringManager.getInstance().getBoardA11yStrings();
+    const a11y = StringManager.getInstance().getA11yStrings().common.board;
     super({
       tagName: "div",
       focusable: true,

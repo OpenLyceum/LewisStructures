@@ -158,117 +158,6 @@
       "tooLarge": "This drawing is too large to check."
     }
   },
-  "a11y": {
-    "board": {
-      "name": "Drawing board",
-      "helpText": "Arrow keys move between atoms. L adds a lone pair, D an unpaired electron, B starts a bond, G moves the atom, Delete removes it. Add atoms with the element palette.",
-      "empty": "The board is empty. Add atoms with the element palette.",
-      "atomPattern": "{{label}}, {{element}}. {{bonds}}. {{electrons}}. {{status}}.",
-      "noBonds": "No bonds",
-      "bondsPattern": "Bonded to {{list}}",
-      "bondItemPattern": "{{atom}} by a {{order}} bond",
-      "single": "single",
-      "double": "double",
-      "triple": "triple",
-      "and": "and",
-      "electronsPattern": "{{lonePairs}}{{unpaired}}, {{count}} electrons, formal charge {{charge}}",
-      "noLonePairs": "no lone pairs",
-      "oneLonePair": "1 lone pair",
-      "lonePairsPattern": "{{count}} lone pairs",
-      "unpairedPart": " and one unpaired electron",
-      "status": {
-        "duet": "Duet complete",
-        "octet": "Octet complete",
-        "incompleteAllowed": "Incomplete octet, allowed for this element",
-        "expanded": "Expanded octet",
-        "radical": "Holds the unpaired electron",
-        "short": "Needs more electrons",
-        "over": "Too many electrons"
-      },
-      "lonePairAddedPattern": "Lone pair added to {{atom}}.",
-      "lonePairRemovedPattern": "Lone pair removed from {{atom}}.",
-      "noLonePairPattern": "{{atom}} has no lone pair to remove.",
-      "lonePairLimitPattern": "{{atom}} cannot hold more lone pairs.",
-      "unpairedAddedPattern": "Unpaired electron added to {{atom}}.",
-      "unpairedRemovedPattern": "Unpaired electron removed from {{atom}}.",
-      "atomAddedPattern": "Added {{atom}}.",
-      "atomAddedBondedPattern": "Added {{atom}}, bonded to {{anchor}}.",
-      "atomDeletedPattern": "Deleted {{atom}}.",
-      "bondModePattern": "Bond from {{atom}}. Choose a partner with the arrow keys, then press Enter, or 1, 2 or 3 for the bond order. Escape cancels.",
-      "noPartner": "There is no other atom to bond to.",
-      "partnerPattern": "Partner {{atom}}, {{bond}}.",
-      "currentBondPattern": "currently a {{order}} bond",
-      "notBonded": "not bonded yet",
-      "bondSetPattern": "{{a}} to {{b}}: {{order}} bond.",
-      "bondRemovedPattern": "Bond between {{a}} and {{b}} removed.",
-      "bondCancelled": "Bond cancelled.",
-      "grabbedPattern": "Moving {{atom}}. Arrow keys move it; Enter drops it.",
-      "droppedPattern": "Dropped {{atom}}.",
-      "edge": "No atom in that direction.",
-      "undone": "Undone.",
-      "redone": "Redone.",
-      "nothingToUndo": "Nothing to undo.",
-      "nothingToRedo": "Nothing to redo.",
-      "leftPattern": "Electrons left to place: {{count}}.",
-      "allPlaced": "All electrons placed.",
-      "overPattern": "Too many electrons: {{count}} extra.",
-      "detailsSpeciesPattern": "Drawing {{name}}, {{formula}}. {{atoms}} {{budget}} {{hint}}",
-      "detailsFreePattern": "Free build, charge {{charge}}. {{atoms}} {{budget}} {{hint}}",
-      "atomCountPattern": "Atoms on the board: {{count}}.",
-      "tilePattern": "Add {{element}}",
-      "tileHelp": "Adds the atom next to the selected atom, bonded to it, or in the middle of an empty board."
-    },
-    "build": {
-      "screenSummary": {
-        "playArea": "The play area has a drawing board where you build a Lewis structure from atoms, bonds, lone pairs and unpaired electrons, with a palette of elements beside it.",
-        "controlArea": "The control area has the molecule chooser, the valence-electron count, a checklist of the rules, Check and Show answer buttons, and Reset All.",
-        "interactionHint": "Choose a molecule, add atoms from the palette, bond them, then add lone pairs until every electron is placed."
-      },
-      "controls": {
-        "palette": "Element palette"
-      }
-    },
-    "resonance": {
-      "screenSummary": {
-        "playArea": "The play area shows one resonance form of the chosen molecule or ion, its hybrid, or a skeleton to complete, with a gallery of all its resonance forms.",
-        "controlArea": "The control area has the molecule chooser, the view choice, buttons to step through the forms, and Reset All.",
-        "interactionHint": "Choose an ion such as nitrate, step through its forms with Next form, then switch to Hybrid."
-      },
-      "cardPattern": "Form {{number}}, {{rank}}. {{description}}",
-      "formDescriptionPattern": "{{bonds}}. Formal charges: {{charges}}.",
-      "allSingle": "All single bonds",
-      "multipleBondPattern": "{{order}} bond {{a}}–{{b}}",
-      "noCharges": "none",
-      "chargeItemPattern": "{{atom}} {{charge}}",
-      "detailsFormPattern": "{{name}}, {{formula}}. Showing form {{number}} of {{count}}, {{rank}}. {{description}} {{arrows}}",
-      "detailsHybridPattern": "{{name}}, {{formula}}. Showing the hybrid: {{bonds}}. Average formal charges: {{charges}}.",
-      "detailsDrawPattern": "{{name}}, {{formula}}. Drawing a resonance form on the skeleton. {{budget}} {{hint}}",
-      "hybridBondPattern": "{{a}}–{{b}} bond order {{order}}"
-    },
-    "challenge": {
-      "screenSummary": {
-        "playArea": "The play area shows the level choices or, during a round, the problem: a formula to draw on the board with the element palette.",
-        "controlArea": "The control area has the score and level, the Hint, Check and Next buttons, and Reset All.",
-        "interactionHint": "Choose a level, then draw each structure and press Check. Hints cost one point each."
-      },
-      "levelButtonPattern": "Level {{number}}: {{name}}",
-      "levelButtonHelp": "Starts a round of five problems.",
-      "selectingLevel": "Choosing a level.",
-      "detailsPattern": "Level {{level}}, problem {{number}} of {{count}}, score {{score}}. Draw {{name}}, {{formula}}. Hints used: {{hints}}. {{state}}",
-      "solved": "Solved.",
-      "roundComplete": "Round complete."
-    }
-  },
-  "preferences": {
-    "title": "Simulation",
-    "octetPolicy": "Expanded octets (P, S, Cl and below)",
-    "acceptBoth": "Accept both: smallest formal charges is best, octet answers also correct",
-    "octetFirst": "Octet first: expand only when there is no other way",
-    "minimizeFormalCharge": "Smallest formal charges, even when an octet expands",
-    "octetPolicyNote": "Textbooks disagree on ions such as SO<sub>4</sub><sup>2−</sup>: OpenStax minimises formal charge (two S=O), while the octet view keeps four S–O bonds.",
-    "octetRings": "Show octet rings around atoms",
-    "allFormalCharges": "Show formal charges of zero"
-  },
   "keyboardHelp": {
     "boardSection": "Drawing board",
     "paletteSection": "Element palette",
@@ -397,5 +286,118 @@
       "lessThan90": "a little under 90°",
       "a90": "90° and 180°"
     }
+  },
+  "a11y": {
+    "build": {
+      "screenSummary": {
+        "playArea": "The play area has a drawing board where you build a Lewis structure from atoms, bonds, lone pairs and unpaired electrons, with a palette of elements beside it.",
+        "controlArea": "The control area has the molecule chooser, the valence-electron count, a checklist of the rules, Check and Show answer buttons, and Reset All.",
+        "interactionHint": "Choose a molecule, add atoms from the palette, bond them, then add lone pairs until every electron is placed."
+      },
+      "controls": {
+        "palette": "Element palette"
+      }
+    },
+    "resonance": {
+      "screenSummary": {
+        "playArea": "The play area shows one resonance form of the chosen molecule or ion, its hybrid, or a skeleton to complete, with a gallery of all its resonance forms.",
+        "controlArea": "The control area has the molecule chooser, the view choice, buttons to step through the forms, and Reset All.",
+        "interactionHint": "Choose an ion such as nitrate, step through its forms with Next form, then switch to Hybrid."
+      },
+      "cardPattern": "Form {{number}}, {{rank}}. {{description}}",
+      "formDescriptionPattern": "{{bonds}}. Formal charges: {{charges}}.",
+      "allSingle": "All single bonds",
+      "multipleBondPattern": "{{order}} bond {{a}}–{{b}}",
+      "noCharges": "none",
+      "chargeItemPattern": "{{atom}} {{charge}}",
+      "detailsFormPattern": "{{name}}, {{formula}}. Showing form {{number}} of {{count}}, {{rank}}. {{description}} {{arrows}}",
+      "detailsHybridPattern": "{{name}}, {{formula}}. Showing the hybrid: {{bonds}}. Average formal charges: {{charges}}.",
+      "detailsDrawPattern": "{{name}}, {{formula}}. Drawing a resonance form on the skeleton. {{budget}} {{hint}}",
+      "hybridBondPattern": "{{a}}–{{b}} bond order {{order}}"
+    },
+    "challenge": {
+      "screenSummary": {
+        "playArea": "The play area shows the level choices or, during a round, the problem: a formula to draw on the board with the element palette.",
+        "controlArea": "The control area has the score and level, the Hint, Check and Next buttons, and Reset All.",
+        "interactionHint": "Choose a level, then draw each structure and press Check. Hints cost one point each."
+      },
+      "levelButtonPattern": "Level {{number}}: {{name}}",
+      "levelButtonHelp": "Starts a round of five problems.",
+      "selectingLevel": "Choosing a level.",
+      "detailsPattern": "Level {{level}}, problem {{number}} of {{count}}, score {{score}}. Draw {{name}}, {{formula}}. Hints used: {{hints}}. {{state}}",
+      "solved": "Solved.",
+      "roundComplete": "Round complete."
+    },
+    "common": {
+      "board": {
+        "name": "Drawing board",
+        "helpText": "Arrow keys move between atoms. L adds a lone pair, D an unpaired electron, B starts a bond, G moves the atom, Delete removes it. Add atoms with the element palette.",
+        "empty": "The board is empty. Add atoms with the element palette.",
+        "atomPattern": "{{label}}, {{element}}. {{bonds}}. {{electrons}}. {{status}}.",
+        "noBonds": "No bonds",
+        "bondsPattern": "Bonded to {{list}}",
+        "bondItemPattern": "{{atom}} by a {{order}} bond",
+        "single": "single",
+        "double": "double",
+        "triple": "triple",
+        "and": "and",
+        "electronsPattern": "{{lonePairs}}{{unpaired}}, {{count}} electrons, formal charge {{charge}}",
+        "noLonePairs": "no lone pairs",
+        "oneLonePair": "1 lone pair",
+        "lonePairsPattern": "{{count}} lone pairs",
+        "unpairedPart": " and one unpaired electron",
+        "status": {
+          "duet": "Duet complete",
+          "octet": "Octet complete",
+          "incompleteAllowed": "Incomplete octet, allowed for this element",
+          "expanded": "Expanded octet",
+          "radical": "Holds the unpaired electron",
+          "short": "Needs more electrons",
+          "over": "Too many electrons"
+        },
+        "lonePairAddedPattern": "Lone pair added to {{atom}}.",
+        "lonePairRemovedPattern": "Lone pair removed from {{atom}}.",
+        "noLonePairPattern": "{{atom}} has no lone pair to remove.",
+        "lonePairLimitPattern": "{{atom}} cannot hold more lone pairs.",
+        "unpairedAddedPattern": "Unpaired electron added to {{atom}}.",
+        "unpairedRemovedPattern": "Unpaired electron removed from {{atom}}.",
+        "atomAddedPattern": "Added {{atom}}.",
+        "atomAddedBondedPattern": "Added {{atom}}, bonded to {{anchor}}.",
+        "atomDeletedPattern": "Deleted {{atom}}.",
+        "bondModePattern": "Bond from {{atom}}. Choose a partner with the arrow keys, then press Enter, or 1, 2 or 3 for the bond order. Escape cancels.",
+        "noPartner": "There is no other atom to bond to.",
+        "partnerPattern": "Partner {{atom}}, {{bond}}.",
+        "currentBondPattern": "currently a {{order}} bond",
+        "notBonded": "not bonded yet",
+        "bondSetPattern": "{{a}} to {{b}}: {{order}} bond.",
+        "bondRemovedPattern": "Bond between {{a}} and {{b}} removed.",
+        "bondCancelled": "Bond cancelled.",
+        "grabbedPattern": "Moving {{atom}}. Arrow keys move it; Enter drops it.",
+        "droppedPattern": "Dropped {{atom}}.",
+        "edge": "No atom in that direction.",
+        "undone": "Undone.",
+        "redone": "Redone.",
+        "nothingToUndo": "Nothing to undo.",
+        "nothingToRedo": "Nothing to redo.",
+        "leftPattern": "Electrons left to place: {{count}}.",
+        "allPlaced": "All electrons placed.",
+        "overPattern": "Too many electrons: {{count}} extra.",
+        "detailsSpeciesPattern": "Drawing {{name}}, {{formula}}. {{atoms}} {{budget}} {{hint}}",
+        "detailsFreePattern": "Free build, charge {{charge}}. {{atoms}} {{budget}} {{hint}}",
+        "atomCountPattern": "Atoms on the board: {{count}}.",
+        "tilePattern": "Add {{element}}",
+        "tileHelp": "Adds the atom next to the selected atom, bonded to it, or in the middle of an empty board."
+      }
+    }
+  },
+  "preferences": {
+    "title": "Simulation",
+    "octetPolicy": "Expanded octets (P, S, Cl and below)",
+    "acceptBoth": "Accept both: smallest formal charges is best, octet answers also correct",
+    "octetFirst": "Octet first: expand only when there is no other way",
+    "minimizeFormalCharge": "Smallest formal charges, even when an octet expands",
+    "octetPolicyNote": "Textbooks disagree on ions such as SO<sub>4</sub><sup>2−</sup>: OpenStax minimises formal charge (two S=O), while the octet view keeps four S–O bonds.",
+    "octetRings": "Show octet rings around atoms",
+    "allFormalCharges": "Show formal charges of zero"
   }
 }
