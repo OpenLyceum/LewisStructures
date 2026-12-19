@@ -17,6 +17,15 @@
  * 2. Add the same key + translated value to ALL other locale files
  *    (TypeScript will show an error here if any locale is missing a key)
  * 3. Expose the new StringProperty via a new getter method below
+ *
+ * ── JSON and getter layout (fleet standard, see Baton CONVENTIONS.md §4) ──────
+ * Top-level keys, in order: "title", "screens", domain groups, "a11y", "preferences".
+ * Accessibility text is nested per screen: "a11y.<screenKey>" matches "screens.<screenKey>";
+ * text shared by several screens goes in "a11y.common".
+ * Getters: getTitleStringProperty, getScreenNames, getA11yStrings (whole a11y tree),
+ * get<Screen>A11yStrings (one screen), getPreferences, and get<Group>Strings for every
+ * other top-level group. Fill {{placeholders}} with PatternStringProperty or
+ * StringUtils.fillIn, never String.replace.
  */
 
 import type { ReadOnlyProperty } from "scenerystack/axon";
@@ -89,28 +98,23 @@ export class StringManager {
   }
 
   /** Element names for speech, keyed by symbol. */
-  public getElementNames() {
+  public getElementsStrings() {
     return stringProperties.elements;
   }
 
   /** Species names, keyed by catalog id. */
-  public getSpeciesNames() {
+  public getSpeciesStrings() {
     return stringProperties.species;
   }
 
   /** Species category names. */
-  public getCategoryNames() {
+  public getCategoriesStrings() {
     return stringProperties.categories;
   }
 
   /** Strings shared by every screen: the board, budget, checklist, selection and feedback. */
   public getCommonStrings() {
     return stringProperties.common;
-  }
-
-  /** Accessibility strings for the drawing board and palette, shared by every screen. */
-  public getBoardA11yStrings() {
-    return stringProperties.a11y.board;
   }
 
   /** Labels in the keyboard-help dialogs. */
@@ -146,6 +150,11 @@ export class StringManager {
   /** Accessibility strings for the Challenge screen. */
   public getChallengeA11yStrings() {
     return stringProperties.a11y.challenge;
+  }
+
+  /** Accessibility strings for every screen, one group per screen key. */
+  public getA11yStrings() {
+    return stringProperties.a11y;
   }
 
   /** Simulation-specific preference labels shown in Preferences → Simulation. */

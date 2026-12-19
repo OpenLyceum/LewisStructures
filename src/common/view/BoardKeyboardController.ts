@@ -361,6 +361,6 @@ export class BoardKeyboardController {
   }
 
   private strings() {
-    return StringManager.getInstance().getBoardA11yStrings();
+    return StringManager.getInstance().getA11yStrings().common.board;
   }
 }

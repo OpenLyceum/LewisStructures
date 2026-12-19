@@ -3,7 +3,7 @@
  *
  * Spoken text for the drawing board: one atom (element, bonds, electrons, formal charge and octet
  * status), the electron budget, and the whole drawing for the screen summary. Every sentence comes
- * from the a11y.board strings, so it is localised; formal charges use a true minus sign.
+ * from the a11y.common.board strings, so it is localised; formal charges use a true minus sign.
  */
 
 import { StringUtils } from "scenerystack/phetcommon";
@@ -18,7 +18,7 @@ import { signedCharge } from "./formatValues.js";
 import { elementName, speciesName } from "./speciesLabels.js";
 
 function boardStrings() {
-  return StringManager.getInstance().getBoardA11yStrings();
+  return StringManager.getInstance().getA11yStrings().common.board;
 }
 
 /** "O1", "N", … for each atom of a structure, numbering repeated elements in order. */
