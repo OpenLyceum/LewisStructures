@@ -1,8 +1,8 @@
-# Implementation notes
+# Lewis Structures — Implementation Notes
 
 Architecture and the decisions behind it. The chemistry is in [`model.md`](model.md).
 
-## Layers
+## Architecture
 
 | Layer | Files | Notes |
 |---|---|---|
@@ -11,6 +11,24 @@ Architecture and the decisions behind it. The chemistry is in [`model.md`](model
 | Editable model | `LewisStructure.ts`, `DrawingModel.ts` | Atoms with a `Vector2Property` position, bonds, charge, undo/redo; selection and higher-level edits |
 | Screen models | `build/`, `resonance/`, `challenge/` `model/` | Each owns a `DrawingModel` and the screen's state |
 | Views | `common/view/`, screen `view/` folders | Nodes never hold chemistry state |
+
+Preferences (`LewisStructuresPreferencesModel`) hold the octet policy, "show all formal charges"
+and "show octet rings"; each starts from a public query parameter (`octetPolicy`,
+`allFormalCharges`, `hideOctetRings`), and `gameLevels` limits the Challenge levels offered.
+
+## Key design decisions
+
+- **Answers are generated, never stored.** The catalog holds skeletons only; `generateStructures`
+  derives every accepted structure, so adding a species cannot introduce a wrong answer key, and
+  the tests compare the generated sets with textbook structures.
+- **Graph isomorphism for Check.** `moleculeGraph.ts` compares drawings by structure, not by atom
+  order or position, so a correct drawing is accepted however it was built.
+- **The generator cache excludes coordinates.** Results are keyed on chemistry only; free-build
+  Show answer merges the cached electron assignment with the current atom positions.
+- **A Scenery ball-and-stick for VSEPR**, not the MolScope/SpectroscopyLab canvas renderer (see
+  *Static drawings and the 3D view*).
+- **A sim-owned round-completed panel** instead of vegas `LevelCompletedNode` (see *Challenge
+  round completion and disposal*).
 
 ## The drawing board
 
@@ -29,27 +47,16 @@ Architecture and the decisions behind it. The chemistry is in [`model.md`](model
 - Direct charge-property edits from the free-build spinner save the previous charge in history and
   clear Redo. Internal charge writes during reset, replacement, and restoration bypass that listener's
   history entry; their enclosing operation updates the analysis once.
-- The generator cache includes chemistry but not coordinates. Free-build Show answer combines its
-  cached electron assignment with the current atom positions before replacing the drawing.
 
-## Keyboard and screen reader
+## Layout decisions
 
-- The board is one focus stop (`BoardKeyboardController`); the selected atom is the cursor.
-  Arrows move to the nearest atom in a direction, weighting sideways offset. Bond mode shows the
-  chosen partner with a dashed ring and a dashed line.
-- Keys are defined once in `LewisStructuresHotkeyData` and reused by the listener and the help
-  dialog. The help dialog's icon factory only has some letters (no U) and no Ctrl key, so the
-  unpaired electron is **D** and the Undo/Redo rows are drawn by hand in
-  `BoardKeyboardHelpSection`. `LewisStructuresHotkeyData.ROTATE_MODEL` likewise drives
-  `ShapeViewNode`'s arrow-key rotation and renders in the 3D shape model help section
-  (`createShapeKeyboardHelpSection`) of both `BuildKeyboardHelpContent` and
-  `ChallengeKeyboardHelpContent`.
-- Every edit is announced with the atom's electrons, formal charge and status, the electrons left,
-  and "Every rule is met" when the drawing becomes complete. Sentences are built in
-  `boardDescriptions.ts` from localised patterns; plurals are avoided with "label: count"
-  wording.
-- `tests/browser/keyboard.spec.ts` builds water and nitrate, draws and checks a resonance form,
-  and plays a Challenge problem with the keyboard only, reading the aria-live text.
+- The species chooser is a category menu plus a species menu: one combo box of 52 items would not
+  fit on screen.
+- On Build the shape panel takes the checklist's place once the structure is complete; on the
+  Challenge it takes the hints' place once a problem is solved. An inset on the board covered the
+  drawing.
+- In species mode the electron count comes from the formula, so it is there before any atom is
+  drawn; the checklist compares the atoms with the formula first so the two never disagree.
 
 ## Static drawings and the 3D view
 
@@ -79,30 +86,34 @@ Architecture and the decisions behind it. The chemistry is in [`model.md`](model
   with `aria-describedby` pointing to the score readout). Pressing Continue leaves the level and
   restores focus to that level's selection button (`levelButtons.focusLevelSelectionButton`).
 
-## Layout decisions
+## Accessibility
 
-- The species chooser is a category menu plus a species menu: one combo box of 52 items would not
-  fit on screen.
-- On Build the shape panel takes the checklist's place once the structure is complete; on the
-  Challenge it takes the hints' place once a problem is solved. An inset on the board covered the
-  drawing.
-- In species mode the electron count comes from the formula, so it is there before any atom is
-  drawn; the checklist compares the atoms with the formula first so the two never disagree.
+- The board is one focus stop (`BoardKeyboardController`); the selected atom is the cursor.
+  Arrows move to the nearest atom in a direction, weighting sideways offset. Bond mode shows the
+  chosen partner with a dashed ring and a dashed line.
+- Keys are defined once in `LewisStructuresHotkeyData` and reused by the listener and the help
+  dialog. The help dialog's icon factory only has some letters (no U) and no Ctrl key, so the
+  unpaired electron is **D** and the Undo/Redo rows are drawn by hand in
+  `BoardKeyboardHelpSection`. `LewisStructuresHotkeyData.ROTATE_MODEL` likewise drives
+  `ShapeViewNode`'s arrow-key rotation and renders in the 3D shape model help section
+  (`createShapeKeyboardHelpSection`) of both `BuildKeyboardHelpContent` and
+  `ChallengeKeyboardHelpContent`.
+- Every edit is announced with the atom's electrons, formal charge and status, the electrons left,
+  and "Every rule is met" when the drawing becomes complete. Sentences are built in
+  `boardDescriptions.ts` from localised patterns; plurals are avoided with "label: count"
+  wording.
+- `tests/browser/keyboard.spec.ts` builds water and nitrate, draws and checks a resonance form,
+  and plays a Challenge problem with the keyboard only, reading the aria-live text.
 
 ## Testing
 
-Requires Node >= 26 (`engines.node` / `devEngines.runtime`).
-
-- **Unit & leak tests** (`npm test`, Vitest with `happy-dom` and `--expose-gc`): pure model tests
-  under `tests/common/`, screen model tests in `tests/build/BuildModel.test.ts` and
-  `tests/challenge/ChallengeModel.test.ts`, and disposal checks in `tests/memory-leak.test.ts`
-  (covering runtime models/views including `RoundCompletedPanel`, plus an
-  `expectNoListenerGrowth` regression verifying round completion adds no listeners to
-  `VegasStrings`).
-- **Architecture & Biome plugins:** `tests/architecture.node-test.ts` and
-  `tests/biome-plugins.node-test.ts` (`npm run test:architecture`), plus `npm run check:architecture`
-  and `npm run check:unused`.
-- **Browser, fuzz & soak:** `tests/browser/keyboard.spec.ts` and
-  `tests/browser/review-regressions.spec.ts` (`npm run test:browser`),
-  `tests/fuzz/fuzz.spec.ts` (`npm run test:fuzz`), and headless/browser memory soaks in
-  `tests/soak/headless.soak.ts` and `tests/soak/browser.spec.ts` (`npm run test:soak`).
+- **Unit tests** (Vitest): `tests/common/` checks the pure model — electron bookkeeping and octet
+  status (`analyzeStructure.test.ts`), generated structures against the textbook answers and the
+  three octet policies (`generateStructures.test.ts`), resonance arrows, hybrid and gallery
+  (`resonance.test.ts`), VSEPR shapes (`vsepr.test.ts`) and the editable structure with undo/redo
+  (`LewisStructure.test.ts`); `tests/build/BuildModel.test.ts` and
+  `tests/challenge/ChallengeModel.test.ts` cover the screen models.
+- `tests/memory-leak.test.ts` includes `RoundCompletedPanel` and an `expectNoListenerGrowth`
+  check that completing a round adds no listeners to `VegasStrings`.
+- **Browser:** `tests/browser/keyboard.spec.ts` (see *Accessibility*) and
+  `tests/browser/review-regressions.spec.ts`.

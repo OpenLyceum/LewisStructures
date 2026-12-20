@@ -1,7 +1,28 @@
-# Model
+# Lewis Structures — Model
 
 The chemistry behind Lewis Structures: how electrons are counted, which structures are valid,
-how they are ranked, and how shapes follow. Code lives in `src/common/model/`.
+how they are ranked, and how shapes follow. Code lives in `src/common/model/`; architecture and
+design rationale are in [implementation-notes.md](implementation-notes.md).
+
+## Overview
+
+Students draw Lewis structures atom by atom: place atoms, drag bonds (single to triple), add
+lone pairs and unpaired electrons, and set the overall charge. A live checklist tracks the
+valence-electron budget, each atom's octet status and formal charge, and **Check** compares the
+finished drawing with the structures the sim derives itself. A complete structure also gets its
+VSEPR shape in a small rotatable 3D model.
+
+- **Build**: draw one of the 52 catalog species (chosen by category: simple molecules, multiple
+  bonds, ions, resonance, expanded octets, incomplete octets, radicals), or free-build anything
+  with a charge from −3 to +3.
+- **Resonance**: the resonance species plus sulfate, phosphate, perchlorate and NO₂. Step through
+  the forms with curved arrows, view the hybrid (average bond orders and formal charges), or
+  complete a skeleton and check it against the forms.
+- **Challenge**: three levels (1: single bonds and simple ions; 2: multiple bonds and resonance;
+  3: expanded and incomplete octets, odd-electron species), five species per round drawn from
+  scratch. Each problem is worth 4 points; each of the five hints (electron total, central atom,
+  skeleton, where the multiple bonds or unusual octets are, the answer) costs one, and revealing
+  the answer scores nothing.
 
 ## Electron bookkeeping (`analyzeStructure.ts`)
 
@@ -69,6 +90,9 @@ charges, citing the weak d-orbital participation found by calculations. The pref
 | OCTET_FIRST | fewest electrons past eight, then smallest formal charges | — |
 | MINIMIZE_FORMAL_CHARGE | smallest formal charges | — |
 
+The policy is set in Preferences, or from the URL with
+`?octetPolicy=acceptBoth|octetFirst|minimizeFormalCharge`.
+
 Where expansion is unavoidable (SF₆, PCl₅, XeF₄, XeF₂, I₃⁻, SF₄, ClF₃) every policy agrees.
 Incomplete octets are never forced to an octet: BF₃ keeps boron at six because B=F would put
 +1 on fluorine.
@@ -103,9 +127,26 @@ bent. The steric number gives the electron geometry and the lone-pair count the 
 an octahedron (square planar). Angles are given as the ideal value, or "a little under" it when
 lone pairs squeeze them.
 
-## Data sources
+## Simplifications and assumptions
 
+- **Fixed skeletons.** The catalog fixes which atom bonds to which; the sim ranks electron
+  arrangements on that skeleton but never decides connectivity (free build ranks the student's own
+  skeleton).
+- **Formal-charge ranking only.** "Best" means smallest formal charges with the electronegativity
+  tie-break, plus the octet policy. There is no quantum-chemical weighting of resonance
+  contributors, so "minor" means "valid, with larger formal charges", not a computed population.
+- **Main-group bookkeeping.** Expansion is allowed only for period ≥ 3 atoms in groups 14–18 with
+  at least two bonds, up to 14 electrons; incomplete octets only for Be (4) and B or Al (6).
+  Transition metals, three-centre bonds and dative-bond notation are out of scope.
+- **VSEPR geometry is idealized.** Angles are the ideal polyhedral values, qualified as "a little
+  under" when lone pairs compress them; no bond lengths or measured angles are computed, and the
+  3D ball sizes only roughly follow covalent radii.
+
+## References
+
+- OpenStax, *Chemistry 2e*, §7.3–7.6 (Lewis symbols and structures, formal charge, resonance,
+  VSEPR); the tests check the generated structures against its examples.
 - Pauling electronegativities: CRC Handbook of Chemistry and Physics (the values PeriodicTrends
   uses).
-- Covalent radii (for ball sizes in the 3D view): B. Cordero et al., *Dalton Trans.* 2832 (2008).
-- Textbook structures the tests check against: OpenStax *Chemistry 2e*, §7.3–7.6.
+- Covalent radii (for ball sizes in the 3D view): B. Cordero et al., “Covalent radii
+  revisited,” *Dalton Trans.* (2008) 2832–2838.
