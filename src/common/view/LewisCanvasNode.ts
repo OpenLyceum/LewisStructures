@@ -137,11 +137,23 @@ export class LewisCanvasNode extends Node {
     );
     onChanged();
 
+    // A locked drawing can still be explored from the keyboard, but not edited with the pointer.
+    const onLocked = (locked: boolean) => {
+      for (const layer of [this.atomLayer, this.bondLayer]) {
+        if (locked) {
+          layer.interruptSubtreeInput();
+        }
+        layer.inputEnabled = !locked;
+      }
+    };
+    drawing.lockedProperty.link(onLocked);
+
     this.disposeLewisCanvasNode = () => {
       structure.atomAddedEmitter.removeListener(onAdded);
       structure.atomRemovedEmitter.removeListener(onRemoved);
       structure.changedEmitter.removeListener(onChanged);
       displayMultilink.dispose();
+      drawing.lockedProperty.unlink(onLocked);
       this.removeInputListener(focusListener);
       this.removeInputListener(keyboardController.listener);
       keyboardController.dispose();

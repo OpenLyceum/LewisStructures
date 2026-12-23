@@ -20,8 +20,10 @@ import { ResetAllButton } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
 import { FLAT_RESET_ALL_BUTTON_OPTIONS } from "../../common/LewisStructuresButtonOptions.js";
 import { LewisStructuresPanel } from "../../common/LewisStructuresPanel.js";
-import { ChecklistNode } from "../../common/view/ChecklistNode.js";
+import { budgetSentence } from "../../common/view/boardDescriptions.js";
+import { ChecklistNode, describeHint } from "../../common/view/ChecklistNode.js";
 import { checkbox, pushButton, SMALL_FONT } from "../../common/view/ControlFactory.js";
+import { createEditButtons } from "../../common/view/createEditButtons.js";
 import { describeOutcome } from "../../common/view/describeOutcome.js";
 import { ElectronBudgetNode } from "../../common/view/ElectronBudgetNode.js";
 import { ElementPaletteNode } from "../../common/view/ElementPaletteNode.js";
@@ -82,21 +84,10 @@ export class BuildScreenView extends ScreenView {
     chooser.leftTop = this.layoutBounds.leftTop.plusXY(SCREEN_VIEW_MARGIN, TOP);
 
     // ── Toolbar and selection bar under the board ────────────────────────────
-    const undoButton = pushButton(strings.undoStringProperty, () => structure.undo());
-    const redoButton = pushButton(strings.redoStringProperty, () => structure.redo());
-    structure.canUndoProperty.link((canUndo) => {
-      undoButton.enabled = canUndo;
-    });
-    structure.canRedoProperty.link((canRedo) => {
-      redoButton.enabled = canRedo;
-    });
     const toolbar = new HBox({
       spacing: BUILD_SCREEN_VIEW_SETTINGS.TOOLBAR_SPACING,
       children: [
-        undoButton,
-        redoButton,
-        pushButton(strings.tidyStringProperty, () => drawing.tidy()),
-        pushButton(strings.clearStringProperty, () => structure.clear()),
+        ...createEditButtons(drawing, targetProperty),
         checkbox(
           model.showShapeProperty,
           StringManager.getInstance().getShapeStrings().toggleStringProperty,
@@ -122,14 +113,21 @@ export class BuildScreenView extends ScreenView {
       align: "left",
     });
 
-    const feedbackProperty = DerivedProperty.deriveAny(
-      [model.outcomeProperty, model.speciesProperty, ...Object.values(strings.feedback)],
-      () => {
-        const outcome = model.outcomeProperty.value;
-        return outcome ? describeOutcome(outcome, model.speciesProperty.value).text : "";
-      },
-    );
-    const feedback = new RichText(feedbackProperty, { font: SMALL_FONT, lineWrap: PANEL_CONTENT_WIDTH });
+    const feedbackText = (forSpeech: boolean) =>
+      DerivedProperty.deriveAny(
+        [model.outcomeProperty, model.speciesProperty, ...Object.values(strings.feedback)],
+        () => {
+          const outcome = model.outcomeProperty.value;
+          return outcome ? describeOutcome(outcome, model.speciesProperty.value, forSpeech).text : "";
+        },
+      );
+    const spokenFeedbackProperty = feedbackText(true);
+    const feedback = new RichText(feedbackText(false), {
+      font: SMALL_FONT,
+      lineWrap: PANEL_CONTENT_WIDTH,
+      tagName: "p",
+      innerContent: spokenFeedbackProperty,
+    });
     Multilink.multilink([model.outcomeProperty], (outcome) => {
       const good = outcome ? describeOutcome(outcome, model.speciesProperty.value).good : null;
       feedback.fill =
@@ -139,7 +137,27 @@ export class BuildScreenView extends ScreenView {
             ? LewisStructuresColors.poorColorProperty
             : LewisStructuresColors.textColorProperty;
     });
-    const skeletonButton = pushButton(strings.skeletonStringProperty, () => model.showSkeleton());
+    const spoken = StringManager.getInstance().getA11yStrings().common.board;
+    const checkButton = pushButton(strings.checkStringProperty, () => {
+      model.check();
+      checkButton.addAccessibleResponse(spokenFeedbackProperty.value);
+    });
+    const skeletonButton = pushButton(strings.skeletonStringProperty, () => {
+      model.showSkeleton();
+      skeletonButton.addAccessibleResponse(
+        `${spoken.skeletonShownStringProperty.value} ${budgetSentence(structure, targetProperty.value)}`,
+      );
+    });
+    const showAnswerButton = pushButton(strings.showAnswerStringProperty, () => {
+      const shown = model.showAnswer();
+      // With nothing to show, say why: the drawing is too large, or what it still needs.
+      showAnswerButton.addAccessibleResponse(
+        shown
+          ? `${spoken.answerShownStringProperty.value} ${budgetSentence(structure, targetProperty.value)}`
+          : spokenFeedbackProperty.value ||
+              describeHint(structure, structure.analysisProperty.value, targetProperty.value),
+      );
+    });
     model.speciesProperty.link((species) => {
       skeletonButton.enabled = species !== null;
     });
@@ -150,11 +168,7 @@ export class BuildScreenView extends ScreenView {
         children: [
           new HBox({
             spacing: BUILD_SCREEN_VIEW_SETTINGS.CHECK_PANEL_SPACING,
-            children: [
-              pushButton(strings.checkStringProperty, () => model.check()),
-              skeletonButton,
-              pushButton(strings.showAnswerStringProperty, () => model.showAnswer()),
-            ],
+            children: [checkButton, skeletonButton, showAnswerButton],
           }),
           feedback,
         ],

@@ -4,11 +4,11 @@ import { SELECTION_BAR_NODE_SETTINGS } from "../../LewisStructuresConstants.js";
  *
  * Controls for what is selected on the board, under it. An atom: its electron count and formal
  * charge, lone pairs −/+, the unpaired-electron toggle, and Delete. A bond: single, double or
- * triple, and Delete. Nothing: a short instruction. The controls are built once and updated, never
+ * triple, and Delete. Nothing: a short instruction. A locked drawing shows no controls. The controls are built once and updated, never
  * rebuilt, so a button is not disposed while its own press is being handled.
  */
 
-import { BooleanProperty, Multilink, NumberProperty } from "scenerystack/axon";
+import { BooleanProperty, Multilink, NumberProperty, type TReadOnlyProperty } from "scenerystack/axon";
 import { StringUtils } from "scenerystack/phetcommon";
 import { HBox, Node, RichText, Text } from "scenerystack/scenery";
 import { RectangularPushButton } from "scenerystack/sun";
@@ -16,7 +16,9 @@ import { StringManager } from "../../i18n/StringManager.js";
 import LewisStructuresColors from "../../LewisStructuresColors.js";
 import { FLAT_PANEL_PUSH_BUTTON_OPTIONS, LIGHT_SURFACE_TEXT_FILL } from "../LewisStructuresButtonOptions.js";
 import type { DrawingModel } from "../model/DrawingModel.js";
+import type { LewisAtom } from "../model/LewisStructure.js";
 import { MAX_LONE_PAIRS } from "../model/StructureData.js";
+import { atomBrief } from "./boardDescriptions.js";
 import { CONTROL_FONT, checkbox, label, pushButton, radioGroup } from "./ControlFactory.js";
 import { signedCharge } from "./formatValues.js";
 
@@ -28,6 +30,7 @@ export class SelectionBarNode extends Node {
   public constructor(drawing: DrawingModel, width: number) {
     super();
     const strings = StringManager.getInstance().getCommonStrings().selection;
+    const spoken = StringManager.getInstance().getA11yStrings().common.board;
     const structure = drawing.structure;
 
     // ── Nothing selected ────────────────────────────────────────────────────
@@ -40,7 +43,7 @@ export class SelectionBarNode extends Node {
     // ── Atom ────────────────────────────────────────────────────────────────
     const atomSummary = label("", SELECTION_BAR_NODE_SETTINGS.ATOM_SUMMARY_MAX_WIDTH);
     const lonePairCount = new Text("0", { font: CONTROL_FONT, fill: LewisStructuresColors.textColorProperty });
-    const smallButton = (text: string, listener: () => void, accessibleName: typeof strings.lonePairsStringProperty) =>
+    const smallButton = (text: string, listener: () => void, accessibleName: TReadOnlyProperty<string>) =>
       new RectangularPushButton({
         ...FLAT_PANEL_PUSH_BUTTON_OPTIONS,
         content: new Text(text, { font: SYMBOL_BUTTON_FONT, fill: LIGHT_SURFACE_TEXT_FILL }),
@@ -55,15 +58,28 @@ export class SelectionBarNode extends Node {
         action(atom);
       }
     };
+    /** Says what a lone-pair button did, in the words the board's L and Shift+L keys use. */
+    const announce = (button: Node, atom: LewisAtom, patternProperty: TReadOnlyProperty<string>) => {
+      const sentence = StringUtils.fillIn(patternProperty.value, { atom: structure.labelOf(atom) });
+      button.addAccessibleResponse(`${sentence} ${atomBrief(structure, atom)}`);
+    };
     const removePairButton = smallButton(
       "−",
-      withAtom((atom) => structure.removeLonePair(atom)),
-      strings.lonePairsStringProperty,
+      withAtom((atom) => {
+        if (structure.removeLonePair(atom)) {
+          announce(removePairButton, atom, spoken.lonePairRemovedPatternStringProperty);
+        }
+      }),
+      spoken.removeLonePairStringProperty,
     );
     const addPairButton = smallButton(
       "+",
-      withAtom((atom) => structure.addLonePair(atom)),
-      strings.lonePairsStringProperty,
+      withAtom((atom) => {
+        if (structure.addLonePair(atom)) {
+          announce(addPairButton, atom, spoken.lonePairAddedPatternStringProperty);
+        }
+      }),
+      spoken.addLonePairStringProperty,
     );
     const unpairedProperty = new BooleanProperty(false);
     let syncing = false;
@@ -136,9 +152,10 @@ export class SelectionBarNode extends Node {
     const update = () => {
       const atom = drawing.selectedAtomProperty.value;
       const bond = drawing.selectedBondProperty.value;
-      noneText.visible = !(atom || bond);
-      atomBar.visible = atom !== null;
-      bondBar.visible = bond !== null;
+      const locked = drawing.lockedProperty.value;
+      noneText.visible = !(atom || bond || locked);
+      atomBar.visible = atom !== null && !locked;
+      bondBar.visible = bond !== null && !locked;
       syncing = true;
       if (atom) {
         const analysis = structure.analysisOf(atom);
@@ -165,6 +182,7 @@ export class SelectionBarNode extends Node {
       [
         drawing.selectedAtomProperty,
         drawing.selectedBondProperty,
+        drawing.lockedProperty,
         structure.analysisProperty,
         strings.atomSummaryPatternStringProperty,
         strings.bondPatternStringProperty,

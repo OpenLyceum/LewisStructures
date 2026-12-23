@@ -10,7 +10,7 @@ import { ELEMENT_PALETTE_NODE_SETTINGS } from "../../LewisStructuresConstants.js
 import { PatternStringProperty } from "scenerystack/axon";
 import { Vector2 } from "scenerystack/dot";
 import { StringUtils } from "scenerystack/phetcommon";
-import { DragListener, GridBox, Node, Rectangle, Text } from "scenerystack/scenery";
+import { DragListener, GridBox, Node, Rectangle, SceneryConstants, Text } from "scenerystack/scenery";
 import { PhetFont } from "scenerystack/scenery-phet";
 import { StringManager } from "../../i18n/StringManager.js";
 import LewisStructuresColors from "../../LewisStructuresColors.js";
@@ -70,6 +70,7 @@ export class ElementTileNode extends Node {
     super({
       children: [background, symbol],
       cursor: "pointer",
+      disabledOpacity: SceneryConstants.DISABLED_OPACITY,
       tagName: "button",
       accessibleName: new PatternStringProperty(a11y.tilePatternStringProperty, { element: elementName(element) }),
       accessibleHelpText: a11y.tileHelpStringProperty,
@@ -77,6 +78,10 @@ export class ElementTileNode extends Node {
     this.element = element;
 
     const drawing = canvas.drawing;
+    drawing.lockedProperty.link((locked) => {
+      this.enabled = !locked;
+      this.setPDOMAttribute("aria-disabled", locked);
+    });
     let startGlobal = Vector2.ZERO;
     let created: LewisAtom | null = null;
     // Pointer-only: dragging a tile onto the board. The keyboard path is Enter or Space on the

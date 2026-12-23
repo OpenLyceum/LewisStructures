@@ -152,6 +152,44 @@ describe("generateStructures: expanded-octet policies", () => {
   });
 });
 
+describe("generateStructures: large and awkward skeletons", () => {
+  const ring = (element: "S" | "C", size: number): StructureData => ({
+    atoms: Array.from({ length: size }, () => ({ element, x: 0, y: 0, lonePairs: 0, unpaired: 0 })),
+    bonds: Array.from({ length: size }, (_, i) => ({ a: i, b: (i + 1) % size, order: 1 })),
+    charge: 0,
+  });
+
+  it("S8 is a ring of single bonds with two lone pairs on each S, found quickly under every policy", () => {
+    for (const policy of OctetPolicy.enumeration.values) {
+      const start = performance.now();
+      const set = generateStructures(ring("S", 8), policy);
+      // It used to run for 20 s or exhaust the memory; the limit is generous for a slow machine.
+      expect(performance.now() - start).toBeLessThan(5000);
+      expect(set.truncated).toBe(false);
+      const s8 = only(set.best);
+      expect(s8.data.bonds.every((bond) => bond.order === 1)).toBe(true);
+      expect(s8.data.atoms.every((atom) => atom.lonePairs === 2)).toBe(true);
+      expect(set.alternatives).toHaveLength(0);
+    }
+  });
+
+  it("puts the odd electron on the next element when the least electronegative has no room (CH3O)", () => {
+    const atom = { x: 0, y: 0, lonePairs: 0, unpaired: 0 };
+    const methoxy: StructureData = {
+      atoms: [
+        { ...atom, element: "C" },
+        { ...atom, element: "O" },
+        ...[0, 1, 2].map(() => ({ ...atom, element: "H" as const })),
+      ],
+      bonds: [1, 2, 3, 4].map((b) => ({ a: 0, b, order: 1 })),
+      charge: 0,
+    };
+    const set = generateStructures(methoxy, OctetPolicy.ACCEPT_BOTH);
+    expect(set.oddElement).toBe("O");
+    expect(only(set.best).data.atoms[1]?.unpaired).toBe(1);
+  });
+});
+
 describe("generateStructures: every species", () => {
   for (const species of getAllSpecies()) {
     it(`${species.id}: best structures are complete, charge-balanced and unique`, () => {
@@ -159,7 +197,7 @@ describe("generateStructures: every species", () => {
         const set = generateStructures(species.skeleton, policy);
         expect(set.truncated).toBe(false);
         expect(set.best.length).toBeGreaterThan(0);
-        for (const structure of set.all) {
+        for (const structure of [...set.best, ...set.alternatives, ...set.acceptable, ...set.expanded, ...set.minor]) {
           const analysis = analyzeStructure(structure.data);
           expect(analysis.complete).toBe(true);
           expect(analysis.formalChargeSum).toBe(species.skeleton.charge);

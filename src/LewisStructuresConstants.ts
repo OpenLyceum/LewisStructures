@@ -226,8 +226,10 @@ export const STRUCTURE_DATA_SETTINGS = {
 
 /** Settings for common/model/generateStructures.ts. */
 export const GENERATE_STRUCTURES_SETTINGS = {
-  /** Max visits (count). */
-  MAX_VISITS: 200_000,
+  /** Bond orders and electron counts one search may try (count): a fraction of a second. */
+  MAX_STEPS: 1_000_000,
+  /** Structures one search may keep (count). */
+  MAX_STRUCTURES: 5000,
   /** Epsilon (dimensionless). */
   EPSILON: 1e-9,
   /** How far past the best Σ|FC| a structure may be and still be listed as a minor contributor. */

@@ -152,7 +152,9 @@
       "best": "¡Correcto! Es la mejor estructura de Lewis.",
       "bestResonancePattern": "¡Correcto! Es una de las {{count}} estructuras de resonancia equivalentes.",
       "alternative": "Correcto: cada átomo conserva su octeto. Expandir el átomo central daría cargas formales menores; se aceptan ambas respuestas.",
-      "acceptable": "Válida, con las cargas formales más pequeñas, pero la carga formal negativa debería estar en el átomo más electronegativo.",
+      "acceptable": "Válida, con cargas formales tan pequeñas como las de la mejor estructura, pero la carga formal negativa debería estar en el átomo más electronegativo.",
+      "oddElectronPattern": "Una estructura de Lewis válida, pero el electrón desapareado debería estar en el átomo menos electronegativo: colócalo en {{element}}.",
+      "expanded": "Una estructura de Lewis válida, pero expande un octeto más de lo necesario: otra disposición respeta mejor la regla del octeto.",
       "minor": "Una estructura de Lewis válida, pero no la mejor: otra disposición tiene cargas formales menores.",
       "notBest": "Una estructura de Lewis válida, pero sus cargas formales son mucho mayores de lo necesario.",
       "tooLarge": "Este dibujo es demasiado grande para comprobarlo."
@@ -195,13 +197,17 @@
       "equivalent": "Forma principal equivalente",
       "alternative": "También aceptada (octeto)",
       "acceptable": "Menor: carga mal ubicada",
+      "expanded": "Menor: octeto expandido",
       "minor": "Menor: cargas mayores"
     },
     "explanations": {
       "majorSingle": "La única estructura con las cargas formales más pequeñas. Las otras formas contribuyen poco.",
+      "majorTied": "Otras formas tienen cargas formales igual de pequeñas, pero esta coloca la carga negativa en un átomo más electronegativo, así que es la que más contribuye.",
+      "majorOctet": "La mejor estructura que no expande ningún octeto sin necesidad. Con la preferencia «primero el octeto», eso cuenta antes que las cargas formales pequeñas.",
       "equivalentPattern": "Una de {{count}} formas equivalentes: solo difieren en dónde están los electrones, así que la especie real es un promedio de las {{count}}, el híbrido.",
       "alternative": "Cada átomo conserva su octeto, a costa de cargas formales mayores. Los libros que siguen la regla del octeto dibujan esta forma.",
       "acceptable": "Cargas formales tan pequeñas como la mejor forma, pero la carga negativa está en un átomo menos electronegativo, así que esta forma contribuye menos.",
+      "expanded": "Expande un octeto más de lo necesario, así que se prefiere una forma que respete mejor la regla del octeto.",
       "minor": "Cargas formales mayores que la mejor forma: una contribución menor."
     },
     "chargeSumPattern": "Suma de |cargas formales|: {{sum}}",
@@ -214,7 +220,7 @@
     "bondToBondPattern": "el par π de {{a}}–{{b}} se desplaza a {{c}}–{{d}}",
     "drawHint": "Añade enlaces y pares solitarios al esqueleto y pulsa Comprobar para encontrar una forma de resonancia equivalente en la galería.",
     "matchPattern": "Tu dibujo es equivalente a la forma {{number}}: {{rank}}.",
-    "other": "Una estructura válida, pero no es ninguna de las formas mostradas: sus cargas formales son mayores.",
+    "other": "No es ninguna de las formas mostradas.",
     "wrongSkeleton": "Conserva el esqueleto: las formas de resonancia mueven electrones, nunca átomos.",
     "incomplete": "Aún no está terminada: sigue la lista de comprobación."
   },
@@ -279,8 +285,10 @@
       "a180": "180°",
       "a120": "120°",
       "lessThan120": "algo menos de 120°",
+      "moreThan120": "más de 120°",
       "a109": "109,5°",
       "lessThan109": "algo menos de 109,5°",
+      "moreThan109": "más de 109,5°",
       "a90And120": "90°, 120° y 180°",
       "lessThan90And120": "algo menos de 90° y de 120°",
       "lessThan90": "algo menos de 90°",
@@ -386,7 +394,14 @@
         "detailsFreePattern": "Construcción libre, carga {{charge}}. {{atoms}} {{budget}} {{hint}}",
         "atomCountPattern": "Átomos en el tablero: {{count}}.",
         "tilePattern": "Añadir {{element}}",
-        "tileHelp": "Añade el átomo junto al átomo seleccionado, enlazado a él, o en el centro de un tablero vacío."
+        "tileHelp": "Añade el átomo junto al átomo seleccionado, enlazado a él, o en el centro de un tablero vacío.",
+        "addLonePair": "Añadir par solitario",
+        "removeLonePair": "Quitar par solitario",
+        "cleared": "Tablero borrado.",
+        "tidied": "Átomos reordenados.",
+        "skeletonShown": "Esqueleto dibujado, con enlaces sencillos.",
+        "answerShown": "Respuesta dibujada.",
+        "locked": "Este problema está resuelto: el dibujo ya no se puede cambiar."
       }
     }
   },

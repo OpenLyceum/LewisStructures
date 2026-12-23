@@ -7,7 +7,7 @@
 
 import { StringUtils } from "scenerystack/phetcommon";
 import type { ScoredStructure } from "../../common/model/generateStructures.js";
-import type { FormRank, ResonanceArrow, ResonanceHybrid } from "../../common/model/resonance.js";
+import type { FormRank, GalleryForm, ResonanceArrow, ResonanceHybrid } from "../../common/model/resonance.js";
 import type { StructureData } from "../../common/model/StructureData.js";
 import { atomLabels, joinList, orderName } from "../../common/view/boardDescriptions.js";
 import { fractionText, signedCharge } from "../../common/view/formatValues.js";
@@ -24,21 +24,33 @@ export function rankLabel(rank: FormRank): string {
     equivalent: ranks.equivalentStringProperty,
     alternative: ranks.alternativeStringProperty,
     acceptable: ranks.acceptableStringProperty,
+    expanded: ranks.expandedStringProperty,
     minor: ranks.minorStringProperty,
   }[rank].value;
 }
 
-export function rankExplanation(rank: FormRank, equivalentCount: number): string {
+/** Why a form ranks where it does, given the whole gallery it is compared with. */
+export function rankExplanation(form: GalleryForm, gallery: readonly GalleryForm[]): string {
   const explanations = StringManager.getInstance().getResonanceStrings().explanations;
-  switch (rank) {
+  switch (form.rank) {
     case "major":
-      return explanations.majorSingleStringProperty.value;
+      // "The only one with the smallest formal charges" holds only when no other form matches it.
+      if (gallery.some((other) => other.rank === "expanded")) {
+        return explanations.majorOctetStringProperty.value;
+      }
+      return gallery.some((other) => other.rank === "acceptable")
+        ? explanations.majorTiedStringProperty.value
+        : explanations.majorSingleStringProperty.value;
     case "equivalent":
-      return StringUtils.fillIn(explanations.equivalentPatternStringProperty.value, { count: equivalentCount });
+      return StringUtils.fillIn(explanations.equivalentPatternStringProperty.value, {
+        count: gallery.filter((other) => other.rank === "equivalent").length,
+      });
     case "alternative":
       return explanations.alternativeStringProperty.value;
     case "acceptable":
       return explanations.acceptableStringProperty.value;
+    case "expanded":
+      return explanations.expandedStringProperty.value;
     case "minor":
       return explanations.minorStringProperty.value;
   }

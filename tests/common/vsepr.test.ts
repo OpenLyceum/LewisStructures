@@ -20,6 +20,11 @@ const angle = (a: Vec3, b: Vec3) =>
   (Math.acos(Math.max(-1, Math.min(1, a.x * b.x + a.y * b.y + a.z * b.z))) * 180) / Math.PI;
 
 describe("vseprCenters", () => {
+  it("one unpaired electron opens the angle of NO2; a lone pair closes that of NO2−", () => {
+    expect(centerOf("nitrogenDioxide")?.angles).toBe("moreThan120");
+    expect(centerOf("nitrite")?.angles).toBe("lessThan120");
+  });
+
   it.each([
     ["methane", "AX4", "tetrahedral", "tetrahedral"],
     ["ammonia", "AX3E", "tetrahedral", "trigonalPyramidal"],

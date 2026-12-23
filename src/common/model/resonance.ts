@@ -12,7 +12,7 @@ import { RESONANCE_SETTINGS } from "../../LewisStructuresConstants.js";
  *  - `resonanceHybrid` averages the equivalent major forms: bond orders (4/3 in NO₃⁻) and formal
  *    charges (−2/3 on each O).
  *  - `resonanceGallery` picks the forms worth showing, ranked: the best set, the policy
- *    alternatives, then one of each kind of acceptable or minor form (symmetry duplicates dropped).
+ *    alternatives, then acceptable, needlessly expanded and minor forms (symmetry duplicates dropped).
  */
 
 import type { ScoredStructure, StructureSet } from "./generateStructures.js";
@@ -122,7 +122,7 @@ export function resonanceHybrid(forms: readonly ScoredStructure[]): ResonanceHyb
 }
 
 /** How a form ranks among the resonance forms of its species. */
-export type FormRank = "major" | "equivalent" | "alternative" | "acceptable" | "minor";
+export type FormRank = "major" | "equivalent" | "alternative" | "acceptable" | "expanded" | "minor";
 
 export type GalleryForm = {
   readonly form: ScoredStructure;
@@ -134,8 +134,8 @@ const MAX_GALLERY_FORMS: number = RESONANCE_SETTINGS.MAX_GALLERY_FORMS;
 
 /**
  * The forms to show for a species: every best form (equivalent forms are the point of resonance),
- * then the policy alternatives, then up to two acceptable and two minor forms that are not
- * symmetry copies of one another.
+ * then the policy alternatives, then up to two each of the acceptable, needlessly expanded and
+ * minor forms that are not symmetry copies of one another.
  */
 export function resonanceGallery(set: StructureSet): GalleryForm[] {
   const gallery: GalleryForm[] = set.best.map((form) => ({
@@ -157,6 +157,7 @@ export function resonanceGallery(set: StructureSet): GalleryForm[] {
   };
   addDistinct(set.alternatives, "alternative", 2);
   addDistinct(set.acceptable, "acceptable", 2);
+  addDistinct(set.expanded, "expanded", 2);
   addDistinct(set.minor, "minor", 2);
   return gallery.slice(0, MAX_GALLERY_FORMS);
 }

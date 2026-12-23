@@ -131,9 +131,11 @@ export class ChecklistNode extends VBox {
       };
     };
 
-    const unpairedLabelProperty = new DerivedProperty(
-      [analysisProperty, strings.unpairedNoneStringProperty, strings.unpairedOneStringProperty],
-      (analysis, none, one) => (analysis.expectedUnpaired === 1 && analysis.atoms.length > 0 ? one : none),
+    // The total comes from the target's formula when there is one, like the electron count beside it.
+    const expectedUnpaired = () => Math.abs(electronBudget(structure, targetProperty.value).total % 2);
+    const unpairedLabelProperty = DerivedProperty.deriveAny(
+      [analysisProperty, targetProperty, strings.unpairedNoneStringProperty, strings.unpairedOneStringProperty],
+      () => (expectedUnpaired() === 1 ? strings.unpairedOneStringProperty : strings.unpairedNoneStringProperty).value,
     );
     const formalChargeLabelProperty = new DerivedProperty(
       [structure.chargeProperty, strings.formalChargeSumPatternStringProperty],
@@ -144,7 +146,7 @@ export class ChecklistNode extends VBox {
       item(strings.allPlacedStringProperty, () => electronBudget(structure, targetProperty.value).left === 0),
       item(strings.connectedStringProperty, (a) => a.connected),
       item(strings.octetsStringProperty, (a) => a.atoms.every((atom) => atom.status.satisfied)),
-      item(unpairedLabelProperty, (a) => a.unpairedCount === a.expectedUnpaired),
+      item(unpairedLabelProperty, (a) => a.unpairedCount === expectedUnpaired()),
       item(formalChargeLabelProperty, (a) => a.formalChargeSum === structure.chargeProperty.value),
     ];
 

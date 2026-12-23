@@ -16,11 +16,11 @@ import {
 } from "scenerystack/axon";
 import type { TModel } from "scenerystack/joist";
 import { analyzeStructure } from "../../common/model/analyzeStructure.js";
-import { checkAgainstSpecies } from "../../common/model/checkStructure.js";
+import { type CheckOutcome, checkAgainstSpecies } from "../../common/model/checkStructure.js";
 import { boardBounds, DrawingModel } from "../../common/model/DrawingModel.js";
 import { generateStructures } from "../../common/model/generateStructures.js";
 import { sameStructure } from "../../common/model/moleculeGraph.js";
-import { OctetPolicy } from "../../common/model/OctetPolicy.js";
+import type { OctetPolicy } from "../../common/model/OctetPolicy.js";
 import { type GalleryForm, resonanceGallery } from "../../common/model/resonance.js";
 import { getAllSpecies, getSpecies, type Species } from "../../common/model/SpeciesCatalog.js";
 import { BOARD_HEIGHT, PIXELS_PER_BOND, RESONANCE_BOARD_WIDTH } from "../../LewisStructuresConstants.js";
@@ -32,7 +32,8 @@ export type ResonanceMode = (typeof RESONANCE_MODES)[number];
 export type ResonanceCheck =
   | { readonly kind: "incomplete" }
   | { readonly kind: "match"; readonly index: number }
-  | { readonly kind: "other" }
+  /** Valid, but not a form in the gallery; `outcome` says how it ranks. */
+  | { readonly kind: "other"; readonly outcome: CheckOutcome }
   | { readonly kind: "wrongSkeleton" };
 
 /** Species whose forms are worth comparing: the resonance set plus expanded and odd-electron ions. */
@@ -54,7 +55,10 @@ export class ResonanceModel implements TModel {
   public readonly drawing: DrawingModel;
   public readonly checkProperty = new Property<ResonanceCheck | null>(null);
 
+  private readonly policyProperty: TReadOnlyProperty<OctetPolicy>;
+
   public constructor(policyProperty: TReadOnlyProperty<OctetPolicy>) {
+    this.policyProperty = policyProperty;
     this.speciesProperty = new Property<Species>(this.speciesList[1] ?? getSpecies("nitrate"));
     this.drawing = new DrawingModel(boardBounds(RESONANCE_BOARD_WIDTH, BOARD_HEIGHT, PIXELS_PER_BOND));
     this.galleryProperty = new DerivedProperty([this.speciesProperty, policyProperty], (species, policy) =>
@@ -100,8 +104,7 @@ export class ResonanceModel implements TModel {
       this.checkProperty.value = { kind: "incomplete" };
       return;
     }
-    // Only the atoms and the skeleton are judged here, which no policy affects.
-    const outcome = checkAgainstSpecies(data, species, OctetPolicy.ACCEPT_BOTH);
+    const outcome = checkAgainstSpecies(data, species, this.policyProperty.value);
     if (outcome.kind === "wrongAtoms" || outcome.kind === "wrongSkeleton") {
       this.checkProperty.value = { kind: "wrongSkeleton" };
       return;
@@ -111,7 +114,7 @@ export class ResonanceModel implements TModel {
       this.selectedIndexProperty.value = index;
       this.checkProperty.value = { kind: "match", index };
     } else {
-      this.checkProperty.value = { kind: "other" };
+      this.checkProperty.value = { kind: "other", outcome };
     }
   }
 

@@ -98,6 +98,11 @@ describe("resonanceGallery", () => {
     const sulfate = resonanceGallery(setOf("sulfate"));
     expect(sulfate.length).toBeLessThanOrEqual(9);
     expect(sulfate.filter((f) => f.rank === "alternative")).toHaveLength(1);
+    expect(resonanceGallery(setOf("sulfate", OctetPolicy.OCTET_FIRST)).map((f) => f.rank)).toEqual([
+      "major",
+      "expanded",
+      "expanded",
+    ]);
     // The four acceptable forms of SO4²− are symmetry copies: only one is shown.
     expect(sulfate.filter((f) => f.rank === "acceptable")).toHaveLength(1);
   });

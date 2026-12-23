@@ -7,10 +7,11 @@
 import { Vector2 } from "scenerystack/dot";
 import { describe, expect, it } from "vitest";
 import { checkAgainstSpecies, checkFreeBuild, isCorrect } from "../../src/common/model/checkStructure.js";
+import { boardBounds, DrawingModel } from "../../src/common/model/DrawingModel.js";
 import { generateStructures } from "../../src/common/model/generateStructures.js";
 import { LewisStructure } from "../../src/common/model/LewisStructure.js";
 import { OctetPolicy } from "../../src/common/model/OctetPolicy.js";
-import { getSpecies } from "../../src/common/model/SpeciesCatalog.js";
+import { getAllSpecies, getSpecies } from "../../src/common/model/SpeciesCatalog.js";
 import { structureKey } from "../../src/common/model/StructureData.js";
 
 /** Draws water by hand: O with two H, then `pairs` lone pairs on O. */
@@ -122,6 +123,18 @@ describe("LewisStructure", () => {
     expect(structure.canRedoProperty.value).toBe(false);
   });
 
+  it("adding an atom bonded to the selected one is a single undo step", () => {
+    const drawing = new DrawingModel(boardBounds(560, 420, 72));
+    const o = drawing.addAtomNear("O");
+    drawing.addAtomNear("H");
+    expect(drawing.structure.bonds).toHaveLength(1);
+    expect(drawing.selectedAtomProperty.value).toBe(o);
+    drawing.structure.undo();
+    expect(drawing.structure.atoms).toEqual([o]);
+    drawing.structure.redo();
+    expect(drawing.structure.bonds).toHaveLength(1);
+  });
+
   it("clears the redo stack on a new edit", () => {
     const structure = new LewisStructure();
     const { o } = drawWater(structure);
@@ -191,6 +204,55 @@ describe("checkStructure", () => {
     expect(checkAgainstSpecies(structure.toData(), getSpecies("hydrogenCyanide"), OctetPolicy.ACCEPT_BOTH).kind).toBe(
       "wrongSkeleton",
     );
+  });
+
+  it("names the atom for the odd electron instead of blaming the formal charges", () => {
+    for (const [id, center, element] of [
+      ["nitrogenDioxide", "N", "N"],
+      ["chlorineDioxide", "Cl", "Cl"],
+    ] as const) {
+      // O=X–O•: every formal charge is zero.
+      const structure = new LewisStructure();
+      const x = structure.addAtom(center, Vector2.ZERO);
+      const o1 = structure.addAtom("O", new Vector2(-1, 0));
+      const o2 = structure.addAtom("O", new Vector2(1, 0));
+      structure.setBondOrder(x, o1, 2);
+      structure.setBondOrder(x, o2, 1);
+      for (const atom of id === "nitrogenDioxide" ? [x, o1, o1, o2, o2] : [x, x, o1, o1, o2, o2]) {
+        structure.addLonePair(atom);
+      }
+      structure.toggleUnpaired(o2);
+      expect(structure.analysisProperty.value.complete).toBe(true);
+      for (const policy of OctetPolicy.enumeration.values) {
+        expect(checkAgainstSpecies(structure.toData(), getSpecies(id), policy)).toEqual({
+          kind: "oddElectron",
+          element,
+        });
+      }
+    }
+  });
+
+  it("claims larger formal charges only for forms that have them, under every policy", () => {
+    for (const species of getAllSpecies()) {
+      for (const policy of OctetPolicy.enumeration.values) {
+        const set = generateStructures(species.skeleton, policy);
+        const best = set.best[0];
+        for (const form of [...set.acceptable, ...set.expanded, ...set.minor]) {
+          const { kind } = checkAgainstSpecies(form.data, species, policy);
+          if (kind === "minor" || kind === "notBest") {
+            expect(form.squareSum).toBeGreaterThan(best?.squareSum ?? 0);
+            expect(form.absoluteSum).toBeGreaterThanOrEqual(best?.absoluteSum ?? 0);
+          } else if (kind === "expanded") {
+            expect(form.excess).toBeGreaterThan(best?.excess ?? 0);
+          } else {
+            expect(kind).toBe("acceptable");
+          }
+        }
+      }
+    }
+    const sulfate = generateStructures(getSpecies("sulfate").skeleton, OctetPolicy.OCTET_FIRST);
+    expect(sulfate.minor).toHaveLength(0);
+    expect(sulfate.expanded[0]?.absoluteSum).toBe(2);
   });
 
   it("checks a free drawing against its own skeleton", () => {

@@ -54,30 +54,40 @@ export class BuildModel implements TModel {
     this.outcomeProperty.value = species ? checkAgainstSpecies(data, species, policy) : checkFreeBuild(data, policy);
   }
 
-  /** Lays out the best structure: the species', or, in free build, the best on the drawn skeleton. */
-  public showAnswer(): void {
+  /**
+   * Lays out the best structure: the species', or, in free build, the best on the drawn skeleton.
+   * Returns false when there is nothing to show; a drawing too large to solve says so as its outcome.
+   */
+  public showAnswer(): boolean {
     const species = this.speciesProperty.value;
     const drawn = this.drawing.structure.toData();
     const skeleton = species ? species.skeleton : drawn;
     if (!(species || isConnected(drawn))) {
-      return;
+      return false;
     }
-    const best = generateStructures(skeleton, this.policyProperty.value).best[0];
-    if (best) {
-      if (species) {
-        this.drawing.showData(best.data);
-      } else {
-        // Cached answers contain an earlier layout. Keep the current coordinates on this skeleton.
-        this.drawing.structure.setData({
-          ...best.data,
-          atoms: best.data.atoms.map((atom, i) => ({
-            ...atom,
-            x: drawn.atoms[i]?.x ?? atom.x,
-            y: drawn.atoms[i]?.y ?? atom.y,
-          })),
-        });
-      }
+    const { best: forms, truncated } = generateStructures(skeleton, this.policyProperty.value);
+    if (truncated) {
+      this.outcomeProperty.value = { kind: "tooLarge" };
+      return false;
     }
+    const best = forms[0];
+    if (!best) {
+      return false;
+    }
+    if (species) {
+      this.drawing.showData(best.data);
+    } else {
+      // Cached answers contain an earlier layout. Keep the current coordinates on this skeleton.
+      this.drawing.structure.setData({
+        ...best.data,
+        atoms: best.data.atoms.map((atom, i) => ({
+          ...atom,
+          x: drawn.atoms[i]?.x ?? atom.x,
+          y: drawn.atoms[i]?.y ?? atom.y,
+        })),
+      });
+    }
+    return true;
   }
 
   /** Lays out the species' atoms joined by single bonds, with no lone pairs. */

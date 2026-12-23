@@ -145,6 +145,15 @@ export class LewisStructure {
     return atom;
   }
 
+  /** Adds an atom joined to `anchor` by a single bond, as one undo step. */
+  public addBondedAtom(element: ElementSymbol, position: Vector2, anchor: LewisAtom): LewisAtom {
+    this.recordUndo();
+    const atom = this.createAtom(this.nextId++, element, position);
+    this.bondList.push(new LewisBond(anchor, atom, 1));
+    this.changed();
+    return atom;
+  }
+
   public removeAtom(atom: LewisAtom): void {
     if (!this.atomList.includes(atom)) {
       return;

@@ -31,11 +31,13 @@ import {
   SMALL_FONT,
 } from "../../common/view/ControlFactory.js";
 import { CurvedArrowsNode } from "../../common/view/CurvedArrowsNode.js";
+import { describeOutcome } from "../../common/view/describeOutcome.js";
 import { disposeChildren } from "../../common/view/disposeChildren.js";
 import { LewisCanvasNode } from "../../common/view/LewisCanvasNode.js";
 import { SelectionBarNode } from "../../common/view/SelectionBarNode.js";
 import { StructureNode } from "../../common/view/StructureNode.js";
 import { speciesDisplay, speciesName } from "../../common/view/speciesLabels.js";
+import { stringPropertiesIn } from "../../common/view/stringPropertiesIn.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import LewisStructuresColors from "../../LewisStructuresColors.js";
 import {
@@ -242,16 +244,24 @@ export class ResonanceScreenView extends ScreenView {
       formLayer.addChild(node);
     };
 
-    const showForm = () => {
+    /** The curved arrows from the form shown to the next one, or null when they are off. */
+    const arrowsToNext = () => {
       const gallery = model.galleryProperty.value;
       const index = model.selectedIndexProperty.value;
+      const nextIndex = (index + 1) % gallery.length;
       const form = gallery[index];
+      const next = gallery.length > 1 ? gallery[nextIndex] : undefined;
+      return model.showArrowsProperty.value && form && next
+        ? { arrows: resonanceArrows(form.form.data, next.form.data), nextNumber: nextIndex + 1 }
+        : null;
+    };
+
+    const showForm = () => {
+      const form = model.selectedForm;
       if (!form) {
         return;
       }
-      const nextIndex = (index + 1) % gallery.length;
-      const next = gallery.length > 1 ? gallery[nextIndex] : undefined;
-      const arrows = model.showArrowsProperty.value && next ? resonanceArrows(form.form.data, next.form.data) : null;
+      const arrows = arrowsToNext()?.arrows;
       const structure = new StructureNode(form.form.data, {
         pixelsPerBond: PIXELS_PER_BOND,
         showAllFormalCharges: preferences.showAllFormalChargesProperty.value,
@@ -259,14 +269,21 @@ export class ResonanceScreenView extends ScreenView {
         showLabels: true,
       });
       placeInView(new Node({ children: arrows ? [structure, new CurvedArrowsNode(structure, arrows)] : [structure] }));
+    };
 
-      explanationTitle.string = rankHeading(index + 1, rankLabel(form.rank));
+    const explainForm = () => {
+      const form = model.selectedForm;
+      if (!form) {
+        return;
+      }
+      explanationTitle.string = rankHeading(model.selectedIndexProperty.value + 1, rankLabel(form.rank));
       const lines = [
-        rankExplanation(form.rank, model.bestForms.length),
+        rankExplanation(form, model.galleryProperty.value),
         StringUtils.fillIn(strings.chargeSumPatternStringProperty.value, { sum: form.form.absoluteSum }),
       ];
-      if (arrows) {
-        lines.push(arrowsDescription(form.form.data, arrows, nextIndex + 1));
+      const shown = arrowsToNext();
+      if (shown) {
+        lines.push(arrowsDescription(form.form.data, shown.arrows, shown.nextNumber));
       }
       explanationBody.string = lines.join("<br>");
     };
@@ -284,10 +301,14 @@ export class ResonanceScreenView extends ScreenView {
           showLabels: true,
         }),
       );
+    };
+
+    const explainHybrid = () => {
+      const count = model.bestForms.length;
       explanationTitle.string = strings.hybridStringProperty.value;
       explanationBody.string =
-        best.length > 1
-          ? StringUtils.fillIn(strings.hybridPatternStringProperty.value, { count: best.length })
+        count > 1
+          ? StringUtils.fillIn(strings.hybridPatternStringProperty.value, { count })
           : strings.hybridSingleStringProperty.value;
     };
 
@@ -300,14 +321,14 @@ export class ResonanceScreenView extends ScreenView {
         });
       }
       if (check.kind === "other") {
-        return strings.otherStringProperty.value;
+        return `${strings.otherStringProperty.value} ${describeOutcome(check.outcome, model.speciesProperty.value).text}`;
       }
       return check.kind === "wrongSkeleton"
         ? strings.wrongSkeletonStringProperty.value
         : strings.incompleteStringProperty.value;
     };
 
-    const showDraw = () => {
+    const explainDraw = () => {
       const structure = model.drawing.structure;
       const check = model.checkProperty.value;
       explanationTitle.string = strings.drawStringProperty.value;
@@ -333,8 +354,6 @@ export class ResonanceScreenView extends ScreenView {
         showForm();
       } else if (mode === "hybrid") {
         showHybrid();
-      } else {
-        showDraw();
       }
     };
     Multilink.multilinkAny(
@@ -343,13 +362,37 @@ export class ResonanceScreenView extends ScreenView {
         model.galleryProperty,
         model.selectedIndexProperty,
         model.showArrowsProperty,
-        model.checkProperty,
-        model.drawing.structure.analysisProperty,
         preferences.showAllFormalChargesProperty,
         preferences.showOctetRingsProperty,
-        common.feedback.incompleteStringProperty,
       ],
       update,
+    );
+
+    const board = StringManager.getInstance().getA11yStrings().common.board;
+    Multilink.multilinkAny(
+      [
+        model.modeProperty,
+        model.galleryProperty,
+        model.selectedIndexProperty,
+        model.showArrowsProperty,
+        model.checkProperty,
+        model.drawing.structure.analysisProperty,
+        // Every string the explanation is put together from.
+        ...stringPropertiesIn(strings),
+        ...stringPropertiesIn(common.feedback),
+        ...stringPropertiesIn(common.hints),
+        board.andStringProperty,
+      ],
+      () => {
+        const mode = model.modeProperty.value;
+        if (mode === "forms") {
+          explainForm();
+        } else if (mode === "hybrid") {
+          explainHybrid();
+        } else {
+          explainDraw();
+        }
+      },
     );
     model.checkProperty.lazyLink((check) => {
       if (check) {

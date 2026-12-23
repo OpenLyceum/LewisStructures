@@ -38,6 +38,7 @@ import { generateStructures } from "../../common/model/generateStructures.js";
 import { OctetPolicy } from "../../common/model/OctetPolicy.js";
 import { getSpecies } from "../../common/model/SpeciesCatalog.js";
 import { checkbox, HEADING_FONT, pushButton, SMALL_FONT } from "../../common/view/ControlFactory.js";
+import { createEditButtons } from "../../common/view/createEditButtons.js";
 import { describeOutcome } from "../../common/view/describeOutcome.js";
 import { ElectronBudgetNode } from "../../common/view/ElectronBudgetNode.js";
 import { ElementPaletteNode } from "../../common/view/ElementPaletteNode.js";
@@ -46,6 +47,7 @@ import { SelectionBarNode } from "../../common/view/SelectionBarNode.js";
 import { ShapePreviewNode } from "../../common/view/ShapePreviewNode.js";
 import { StructureNode } from "../../common/view/StructureNode.js";
 import { speciesName } from "../../common/view/speciesLabels.js";
+import { stringPropertiesIn } from "../../common/view/stringPropertiesIn.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import LewisStructuresColors from "../../LewisStructuresColors.js";
 import {
@@ -132,6 +134,8 @@ export class ChallengeScreenView extends ScreenView {
                 fill: LewisStructuresColors.textColorProperty,
               }),
             ],
+            // gameLevels hides the buttons of the levels not offered.
+            visibleProperty: button.visibleProperty,
             centerX: button.centerX,
             top: levelButtons.bottom + CHALLENGE_SCREEN_VIEW_SETTINGS.CAPTIONS_TOP_OFFSET,
           }),
@@ -163,25 +167,52 @@ export class ChallengeScreenView extends ScreenView {
         ...FLAT_RECTANGULAR_BUTTON_OPTIONS,
         textFill: LIGHT_SURFACE_TEXT_FILL,
         font: new PhetFont(CHALLENGE_SCREEN_VIEW_SETTINGS.STATUS_BAR_FONT_SIZE_SEGMENT_2),
-        listener: () => model.leaveLevel(),
+        listener: () => leaveLevel(),
       },
     });
-    const taskProperty = DerivedProperty.deriveAny([model.speciesProperty, strings.taskPatternStringProperty], () => {
-      const species = model.speciesProperty.value;
-      return species
-        ? StringUtils.fillIn(strings.taskPatternStringProperty.value, {
-            formula: species.formula,
-            name: speciesName(species).value,
-          })
-        : "";
-    });
-    const task = new RichText(taskProperty, {
+    /** Back to the level selection, with focus on the button of the level just left. */
+    const leaveLevel = () => {
+      const level = model.levelNumberProperty.value;
+      model.leaveLevel();
+      levelButtons.focusLevelSelectionButton(level);
+    };
+    const taskText = (spoken: boolean) =>
+      DerivedProperty.deriveAny(
+        [
+          model.speciesProperty,
+          strings.taskPatternStringProperty,
+          ...stringPropertiesIn(StringManager.getInstance().getSpeciesStrings()),
+        ],
+        () => {
+          const species = model.speciesProperty.value;
+          return species
+            ? StringUtils.fillIn(strings.taskPatternStringProperty.value, {
+                formula: spoken ? species.spokenFormula : species.formula,
+                name: speciesName(species).value,
+              })
+            : "";
+        },
+      );
+    const task = new RichText(taskText(false), {
+      tagName: "p",
+      innerContent: taskText(true),
       font: new PhetFont({ size: CHALLENGE_SCREEN_VIEW_SETTINGS.TASK_FONT_SIZE, weight: "bold" }),
       fill: LewisStructuresColors.textColorProperty,
       maxWidth: BOARD_WIDTH + CHALLENGE_SCREEN_VIEW_SETTINGS.TASK_MAX_WIDTH_OFFSET,
       left: this.layoutBounds.minX + SCREEN_VIEW_MARGIN,
       top: this.layoutBounds.minY + TASK_TOP,
     });
+
+    // The task takes focus when a round starts, so it is read first, but is not a Tab stop afterwards.
+    task.addInputListener({
+      blur: () => {
+        task.focusable = false;
+      },
+    });
+    const focusTask = () => {
+      task.focusable = true;
+      task.focus();
+    };
 
     // ── Board, palette, toolbar ───────────────────────────────────────────────
     const targetProperty = new DerivedProperty([model.speciesProperty], (species) => species?.skeleton ?? null);
@@ -200,14 +231,6 @@ export class ChallengeScreenView extends ScreenView {
     palettePanel.leftTop = this.layoutBounds.leftTop.plusXY(SCREEN_VIEW_MARGIN, BOARD_TOP);
     canvas.setDeleteZone((globalPoint: Vector2) => palettePanel.globalBounds.containsPoint(globalPoint));
 
-    const undoButton = pushButton(common.undoStringProperty, () => structure.undo());
-    const redoButton = pushButton(common.redoStringProperty, () => structure.redo());
-    structure.canUndoProperty.link((canUndo) => {
-      undoButton.enabled = canUndo;
-    });
-    structure.canRedoProperty.link((canRedo) => {
-      redoButton.enabled = canRedo;
-    });
     // The shape is a reward for a solved problem, so its checkbox is enabled only then.
     const shapeCheckbox = checkbox(
       model.showShapeProperty,
@@ -216,13 +239,7 @@ export class ChallengeScreenView extends ScreenView {
     );
     const toolbar = new HBox({
       spacing: CHALLENGE_SCREEN_VIEW_SETTINGS.TOOLBAR_SPACING,
-      children: [
-        undoButton,
-        redoButton,
-        pushButton(common.tidyStringProperty, () => drawing.tidy()),
-        pushButton(common.clearStringProperty, () => structure.clear()),
-        shapeCheckbox,
-      ],
+      children: [...createEditButtons(drawing, targetProperty), shapeCheckbox],
     });
     toolbar.leftTop = canvas.leftBottom.plusXY(0, GAP);
     const selectionBar = new SelectionBarNode(drawing, BOARD_WIDTH);
@@ -408,11 +425,7 @@ export class ChallengeScreenView extends ScreenView {
       model.scoreProperty,
       PERFECT_SCORE,
       NUMBER_OF_STARS,
-      () => {
-        const level = model.levelNumberProperty.value;
-        model.leaveLevel();
-        levelButtons.focusLevelSelectionButton(level);
-      },
+      leaveLevel,
       {
         cornerRadius: PANEL_CORNER_RADIUS,
         buttonFont: new PhetFont(CHALLENGE_SCREEN_VIEW_SETTINGS.LEVEL_COMPLETED_NODE_FONT_SIZE),
@@ -427,6 +440,7 @@ export class ChallengeScreenView extends ScreenView {
     Multilink.multilink([model.levelProperty, model.roundCompleteProperty], (level, complete) => {
       const showResults = level !== null && complete;
       const resultsOpened = showResults && !roundCompletedPanel.visible;
+      const roundStarted = level !== null && levelSelection.visible;
       if (resultsOpened) {
         round.interruptSubtreeInput();
       }
@@ -436,6 +450,8 @@ export class ChallengeScreenView extends ScreenView {
       roundCompletedPanel.visible = showResults;
       if (resultsOpened) {
         roundCompletedPanel.focusContinue();
+      } else if (roundStarted) {
+        focusTask();
       }
     });
   }

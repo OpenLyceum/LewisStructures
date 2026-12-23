@@ -50,6 +50,16 @@ describe("ChallengeModel", () => {
     expect(model.scoreProperty.value).toBe(2 * POINTS_PER_PROBLEM - 2);
   });
 
+  it("locks the drawing from a correct answer until the next problem", () => {
+    const model = new ChallengeModel(new Property(OctetPolicy.ACCEPT_BOTH));
+    model.startLevel(1);
+    expect(model.drawing.lockedProperty.value).toBe(false);
+    solve(model);
+    expect(model.drawing.lockedProperty.value).toBe(true);
+    model.nextProblem();
+    expect(model.drawing.lockedProperty.value).toBe(false);
+  });
+
   it("the skeleton hint lays out the atoms; the answer hint scores nothing", () => {
     const model = new ChallengeModel(new Property(OctetPolicy.ACCEPT_BOTH));
     model.startLevel(2);

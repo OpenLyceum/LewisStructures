@@ -7,29 +7,7 @@
  */
 
 import { expect, type Page, test } from "@playwright/test";
-
-/** Records every text written into an aria-live region, from page load on. */
-async function recordAnnouncements(page: Page): Promise<void> {
-  await page.addInitScript(() => {
-    const spoken: string[] = [];
-    (window as unknown as { spoken: string[] }).spoken = spoken;
-    new MutationObserver((mutations) => {
-      for (const mutation of mutations) {
-        const target = mutation.target;
-        const element = target.nodeType === Node.TEXT_NODE ? target.parentElement : target;
-        const live = element instanceof Element ? element.closest("[aria-live]") : null;
-        const text = live?.textContent?.trim();
-        if (text) {
-          spoken.push(text);
-        }
-      }
-    }).observe(document, { subtree: true, childList: true, characterData: true });
-  });
-}
-
-async function announcements(page: Page): Promise<string> {
-  return (await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken)).join("\n");
-}
+import { announcements, recordAnnouncements } from "../helpers/announcements.js";
 
 /** Resolves after two animation frames: scenery has processed queued input and repainted. */
 async function nextFrames(page: Page): Promise<void> {

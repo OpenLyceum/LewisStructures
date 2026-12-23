@@ -13,6 +13,8 @@ import { BOARD_KEYBOARD_CONTROLLER_SETTINGS } from "../../LewisStructuresConstan
  *   Delete        delete the atom (the cursor moves to the nearest one left)
  *   Ctrl+Z / Ctrl+Y   undo / redo
  *
+ * While the drawing is locked, only moving between atoms and reading them works.
+ *
  * Every action is announced: what changed, the atom's electrons and status, and how many electrons
  * are left to place. Keys come from LewisStructuresHotkeyData, shared with the help dialog.
  */
@@ -92,6 +94,8 @@ export class BoardKeyboardController {
   /** The atom chosen as the other end of a bond in bond mode (drawn with a dashed ring). */
   public readonly partnerProperty = new Property<LewisAtom | null>(null);
   private mode: Mode = "navigate";
+  /** Whether the atom picked up with G has moved yet: only then is there a step to undo. */
+  private moved = false;
   private readonly drawing: DrawingModel;
   private readonly speaker: Node;
   private readonly targetProperty: TReadOnlyProperty<StructureData | null>;
@@ -135,6 +139,10 @@ export class BoardKeyboardController {
 
   private handleKey(keys: string): void {
     const structure = this.drawing.structure;
+    if (this.drawing.lockedProperty.value && !(DIRECTIONS[keys] || keys === "enter" || keys === "space")) {
+      this.say(this.strings().lockedStringProperty.value);
+      return;
+    }
     if (keys === "ctrl+z") {
       this.setMode("navigate");
       const could = structure.canUndoProperty.value;
@@ -209,7 +217,7 @@ export class BoardKeyboardController {
     } else if (keys === "b") {
       this.startBond(atom);
     } else if (keys === "g") {
-      structure.startMove();
+      this.moved = false;
       this.setMode("move");
       this.say(StringUtils.fillIn(strings.grabbedPatternStringProperty.value, { atom: label() }));
     } else if (keys === "delete" || keys === "backspace") {
@@ -303,9 +311,15 @@ export class BoardKeyboardController {
 
   private handleMoveKey(atom: LewisAtom, keys: string, direction: Vector2 | undefined): void {
     if (direction) {
-      atom.positionProperty.value = this.drawing.clamp(
-        atom.positionProperty.value.plus(direction.timesScalar(MOVE_STEP)),
-      );
+      const from = atom.positionProperty.value;
+      const to = this.drawing.clamp(from.plus(direction.timesScalar(MOVE_STEP)));
+      if (!to.equals(from)) {
+        if (!this.moved) {
+          this.moved = true;
+          this.drawing.structure.startMove();
+        }
+        atom.positionProperty.value = to;
+      }
       return;
     }
     if (keys === "enter" || keys === "space" || keys === "escape" || keys === "g") {

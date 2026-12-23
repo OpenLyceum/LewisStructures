@@ -13,6 +13,7 @@ import { resonanceArrows, resonanceHybrid } from "../../common/model/resonance.j
 import { budgetSentence } from "../../common/view/boardDescriptions.js";
 import { describeHint } from "../../common/view/ChecklistNode.js";
 import { speciesName } from "../../common/view/speciesLabels.js";
+import { stringPropertiesIn } from "../../common/view/stringPropertiesIn.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import type { ResonanceModel } from "../model/ResonanceModel.js";
 import { arrowsDescription, formDescription, hybridParts, rankLabel } from "./resonanceDescriptions.js";
@@ -28,6 +29,11 @@ export class ResonanceScreenSummaryContent extends ScreenSummaryContent {
         model.galleryProperty,
         model.selectedIndexProperty,
         structure.analysisProperty,
+        ...stringPropertiesIn(a11y),
+        ...stringPropertiesIn(StringManager.getInstance().getA11yStrings().common.board),
+        ...stringPropertiesIn(StringManager.getInstance().getResonanceStrings()),
+        ...stringPropertiesIn(StringManager.getInstance().getCommonStrings()),
+        ...stringPropertiesIn(StringManager.getInstance().getSpeciesStrings()),
       ],
       () => {
         const species = model.speciesProperty.value;

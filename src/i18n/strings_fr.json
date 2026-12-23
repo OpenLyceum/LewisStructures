@@ -152,7 +152,9 @@
       "best": "Correct ! C'est la meilleure structure de Lewis.",
       "bestResonancePattern": "Correct ! C'est l'une des {{count}} structures de résonance équivalentes.",
       "alternative": "Correct : chaque atome garde son octet. Étendre l'octet de l'atome central donnerait des charges formelles plus petites ; les deux réponses sont acceptées.",
-      "acceptable": "Valide, avec les plus petites charges formelles, mais la charge formelle négative devrait être sur l'atome le plus électronégatif.",
+      "acceptable": "Valide, avec des charges formelles aussi petites que celles de la meilleure structure, mais la charge formelle négative devrait être sur l'atome le plus électronégatif.",
+      "oddElectronPattern": "Une structure de Lewis valide, mais l'électron célibataire devrait être sur l'atome le moins électronégatif : placez-le sur {{element}}.",
+      "expanded": "Une structure de Lewis valide, mais elle étend un octet plus que nécessaire : un autre arrangement respecte mieux la règle de l'octet.",
       "minor": "Une structure de Lewis valide, mais pas la meilleure : un autre arrangement a des charges formelles plus petites.",
       "notBest": "Une structure de Lewis valide, mais ses charges formelles sont bien plus grandes que nécessaire.",
       "tooLarge": "Ce dessin est trop grand pour être vérifié."
@@ -195,13 +197,17 @@
       "equivalent": "Forme majeure équivalente",
       "alternative": "Aussi acceptée (octet)",
       "acceptable": "Mineure : charge mal placée",
+      "expanded": "Mineure : octet étendu",
       "minor": "Mineure : charges plus grandes"
     },
     "explanations": {
       "majorSingle": "La seule structure avec les plus petites charges formelles. Les autres formes contribuent peu.",
+      "majorTied": "D'autres formes ont des charges formelles aussi petites, mais celle-ci place la charge négative sur un atome plus électronégatif, donc elle contribue le plus.",
+      "majorOctet": "La meilleure structure qui n'étend aucun octet sans nécessité. Avec la préférence « octet d'abord », cela compte avant les petites charges formelles.",
       "equivalentPattern": "Une des {{count}} formes équivalentes : elles ne diffèrent que par la position des électrons, donc l'espèce réelle est une moyenne des {{count}}, l'hybride.",
       "alternative": "Chaque atome garde son octet, au prix de charges formelles plus grandes. Les manuels qui suivent la règle de l'octet dessinent cette forme.",
       "acceptable": "Des charges formelles aussi petites que la meilleure forme, mais la charge négative est sur un atome moins électronégatif, donc cette forme contribue moins.",
+      "expanded": "Étend un octet plus que nécessaire, donc une forme qui respecte mieux la règle de l'octet est préférée.",
       "minor": "Des charges formelles plus grandes que la meilleure forme : une contribution mineure."
     },
     "chargeSumPattern": "Somme des |charges formelles| : {{sum}}",
@@ -214,7 +220,7 @@
     "bondToBondPattern": "le doublet π de {{a}}–{{b}} glisse vers {{c}}–{{d}}",
     "drawHint": "Ajoutez des liaisons et des doublets libres au squelette, puis appuyez sur Vérifier pour trouver une forme de résonance équivalente dans la galerie.",
     "matchPattern": "Votre dessin est équivalent à la forme {{number}} : {{rank}}.",
-    "other": "Une structure valide, mais aucune des formes montrées : ses charges formelles sont plus grandes.",
+    "other": "Ce n'est pas l'une des formes montrées.",
     "wrongSkeleton": "Gardez le squelette : les formes de résonance déplacent des électrons, jamais des atomes.",
     "incomplete": "Pas encore terminé : suivez la liste de vérification."
   },
@@ -279,8 +285,10 @@
       "a180": "180°",
       "a120": "120°",
       "lessThan120": "un peu moins de 120°",
+      "moreThan120": "plus de 120°",
       "a109": "109,5°",
       "lessThan109": "un peu moins de 109,5°",
+      "moreThan109": "plus de 109,5°",
       "a90And120": "90°, 120° et 180°",
       "lessThan90And120": "un peu moins de 90° et de 120°",
       "lessThan90": "un peu moins de 90°",
@@ -386,7 +394,14 @@
         "detailsFreePattern": "Construction libre, charge {{charge}}. {{atoms}} {{budget}} {{hint}}",
         "atomCountPattern": "Atomes sur le tableau : {{count}}.",
         "tilePattern": "Ajouter {{element}}",
-        "tileHelp": "Ajoute l'atome à côté de l'atome sélectionné, lié à lui, ou au milieu d'un tableau vide."
+        "tileHelp": "Ajoute l'atome à côté de l'atome sélectionné, lié à lui, ou au milieu d'un tableau vide.",
+        "addLonePair": "Ajouter un doublet libre",
+        "removeLonePair": "Retirer un doublet libre",
+        "cleared": "Tableau effacé.",
+        "tidied": "Atomes réarrangés.",
+        "skeletonShown": "Squelette dessiné, avec des liaisons simples.",
+        "answerShown": "Réponse dessinée.",
+        "locked": "Ce problème est résolu : le dessin ne peut plus être modifié."
       }
     }
   },

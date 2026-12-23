@@ -8,7 +8,7 @@ import { DRAWING_MODEL_SETTINGS } from "../../LewisStructuresConstants.js";
  * atoms, tidy the layout, lay out a structure from data).
  */
 
-import { Property } from "scenerystack/axon";
+import { BooleanProperty, Property } from "scenerystack/axon";
 import { Bounds2, type Vector2 } from "scenerystack/dot";
 import type { ElementSymbol } from "./ElementData.js";
 import { type LewisAtom, type LewisBond, LewisStructure } from "./LewisStructure.js";
@@ -19,6 +19,8 @@ export class DrawingModel {
   public readonly structure: LewisStructure;
   public readonly selectedAtomProperty = new Property<LewisAtom | null>(null);
   public readonly selectedBondProperty = new Property<LewisBond | null>(null);
+  /** True while the drawing may be read but not changed (a solved Challenge problem). */
+  public readonly lockedProperty = new BooleanProperty(false);
   /** The board in bond lengths, centred on the origin, y up. */
   public readonly bounds: Bounds2;
 
@@ -68,13 +70,10 @@ export class DrawingModel {
       this.bounds.center,
       (point) => this.bounds.eroded(DRAWING_MODEL_SETTINGS.ADD_ATOM_INSET).containsPoint(point),
     );
-    const atom = this.structure.addAtom(element, position);
-    if (anchor) {
-      this.structure.setBondOrder(anchor, atom, 1);
-      this.selectAtom(anchor);
-    } else {
-      this.selectAtom(atom);
-    }
+    const atom = anchor
+      ? this.structure.addBondedAtom(element, position, anchor)
+      : this.structure.addAtom(element, position);
+    this.selectAtom(anchor ?? atom);
     return atom;
   }
 
@@ -146,6 +145,7 @@ export class DrawingModel {
     this.structure.dispose();
     this.selectedAtomProperty.dispose();
     this.selectedBondProperty.dispose();
+    this.lockedProperty.dispose();
   }
 }
 

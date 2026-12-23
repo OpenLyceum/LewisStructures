@@ -44,6 +44,11 @@ and "show octet rings"; each starts from a public query parameter (`octetPolicy`
   no undo step.
 - Undo snapshots keep atom ids, so undo and redo reuse the same `LewisAtom` objects and the nodes
   (and keyboard focus) survive.
+- Adding an atom bonded to the selected one is a single undo step, and a keyboard move records its
+  step on the first arrow press, so picking an atom up and dropping it leaves Redo alone.
+- `DrawingModel.lockedProperty` makes a drawing read-only. The Challenge sets it while a problem is
+  solved: the palette, editing buttons and pointer edits are disabled, and the keyboard only moves
+  between atoms and reads them.
 - Direct charge-property edits from the free-build spinner save the previous charge in history and
   clear Redo. Internal charge writes during reset, replacement, and restoration bypass that listener's
   history entry; their enclosing operation updates the analysis once.
@@ -105,6 +110,13 @@ and "show octet rings"; each starts from a public query parameter (`octetPolicy`
 - `tests/browser/keyboard.spec.ts` builds water and nitrate, draws and checks a resonance form,
   and plays a Challenge problem with the keyboard only, reading the aria-live text.
 
+- `createEditButtons` (Undo, Redo, Tidy, Clear) and Build's Check, Skeleton and Show answer announce
+  their results; Build's feedback is also a paragraph in the PDOM.
+- A Challenge round starts with focus on the task, which is focusable only until it loses focus.
+  Start Over returns focus to the level's button.
+- Text assembled from several strings lists them with `stringPropertiesIn`, so a language change
+  rebuilds it.
+
 ## Testing
 
 - **Unit tests** (Vitest): `tests/common/` checks the pure model — electron bookkeeping and octet
@@ -115,5 +127,6 @@ and "show octet rings"; each starts from a public query parameter (`octetPolicy`
   `tests/challenge/ChallengeModel.test.ts` cover the screen models.
 - `tests/memory-leak.test.ts` includes `RoundCompletedPanel` and an `expectNoListenerGrowth`
   check that completing a round adds no listeners to `VegasStrings`.
-- **Browser:** `tests/browser/keyboard.spec.ts` (see *Accessibility*) and
+- **Browser:** `tests/browser/keyboard.spec.ts` (see *Accessibility*),
+  `tests/browser/feedback.spec.ts` (spoken results, language change, `gameLevels`, round focus) and
   `tests/browser/review-regressions.spec.ts`.

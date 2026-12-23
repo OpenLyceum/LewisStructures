@@ -6,12 +6,13 @@ import { FORM_CARD_NODE_SETTINGS } from "../../LewisStructuresConstants.js";
  * (or pressing Enter on it) shows that form large.
  */
 
-import { PatternStringProperty, Property } from "scenerystack/axon";
+import { DerivedProperty, PatternStringProperty } from "scenerystack/axon";
 import { StringUtils } from "scenerystack/phetcommon";
 import { FireListener, Node, Rectangle, RichText, Text } from "scenerystack/scenery";
 import { PhetFont } from "scenerystack/scenery-phet";
 import type { GalleryForm } from "../../common/model/resonance.js";
 import { StructureNode } from "../../common/view/StructureNode.js";
+import { stringPropertiesIn } from "../../common/view/stringPropertiesIn.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import LewisStructuresColors from "../../LewisStructuresColors.js";
 import { PANEL_CORNER_RADIUS, PIXELS_PER_BOND } from "../../LewisStructuresConstants.js";
@@ -50,7 +51,9 @@ export class FormCardNode extends Node {
       left: FORM_CARD_NODE_SETTINGS.TITLE_LEFT,
       bottom: height - FORM_CARD_NODE_SETTINGS.TITLE_BOTTOM_OFFSET,
     });
-    const rank = new RichText(rankLabel(form.rank), {
+    const ranks = stringPropertiesIn(strings.ranks);
+    const rankProperty = DerivedProperty.deriveAny(ranks, () => rankLabel(form.rank));
+    const rank = new RichText(rankProperty, {
       font: RANK_FONT,
       fill: LewisStructuresColors.mutedTextColorProperty,
       maxWidth: width - FORM_CARD_NODE_SETTINGS.RANK_MAX_WIDTH_OFFSET,
@@ -58,12 +61,22 @@ export class FormCardNode extends Node {
       bottom: height - FORM_CARD_NODE_SETTINGS.RANK_BOTTOM_OFFSET,
     });
 
-    const accessibleNameProperty = new Property(
-      StringUtils.fillIn(a11y.cardPatternStringProperty.value, {
-        number,
-        rank: rankLabel(form.rank),
-        description: formDescription(form.form),
-      }),
+    const board = StringManager.getInstance().getA11yStrings().common.board;
+    const accessibleNameProperty = DerivedProperty.deriveAny(
+      [
+        ...ranks,
+        ...stringPropertiesIn(a11y),
+        // The bond orders named by formDescription.
+        board.singleStringProperty,
+        board.doubleStringProperty,
+        board.tripleStringProperty,
+      ],
+      () =>
+        StringUtils.fillIn(a11y.cardPatternStringProperty.value, {
+          number,
+          rank: rankLabel(form.rank),
+          description: formDescription(form.form),
+        }),
     );
     super({
       children: [frame, structure, title, rank],
@@ -76,7 +89,10 @@ export class FormCardNode extends Node {
     this.addInputListener({ click: select });
 
     this.disposeFormCardNode = () => {
+      title.dispose();
+      rank.dispose();
       numberProperty.dispose();
+      rankProperty.dispose();
       accessibleNameProperty.dispose();
       structure.dispose();
     };

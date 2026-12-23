@@ -63,6 +63,10 @@ export class ChallengeModel implements TModel {
   public constructor(policyProperty: TReadOnlyProperty<OctetPolicy>) {
     this.policyProperty = policyProperty;
     this.drawing = new DrawingModel(boardBounds(BOARD_WIDTH, CHALLENGE_BOARD_HEIGHT, PIXELS_PER_BOND));
+    // A solved drawing stays as it was graded until the next problem.
+    this.solvedProperty.link((solved) => {
+      this.drawing.lockedProperty.value = solved;
+    });
     this.drawing.structure.changedEmitter.addListener(() => {
       if (!this.solvedProperty.value) {
         this.outcomeProperty.value = null;

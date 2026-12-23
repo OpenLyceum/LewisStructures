@@ -59,12 +59,12 @@ which, with 2D positions for drawing. Every answer is derived:
    octet 4; an expandable atom 7) and the electron total.
 2. Give each atom a nonbonding count that brings it to an allowed total: 2 for H, 8, Be 4 or
    B/Al 6, or 10–14 for an expandable atom with two or more bonds. With an odd total, one atom
-   holds one fewer: the least electronegative non-hydrogen atom (NO, NO₂ and ClO₂ put it on N, N
-   and Cl).
+   holds one fewer: the least electronegative non-hydrogen atom that has room (NO, NO₂ and ClO₂
+   put it on N, N and Cl; CH₃O on O).
 3. Keep the assignments that use exactly the electron total.
 4. Rank: Σ|FC|, then ΣFC² (so N=N=N beats N≡N–N in azide, which has the same Σ|FC| but a −2),
    then ΣFC·χ with Pauling electronegativities (negative charge on the more electronegative atom:
-   SCN⁻ on N, OCN⁻ on O).
+   SCN⁻ on N, OCN⁻ on O), then the fewest electrons past an octet (S₈ keeps single bonds).
 
 Structures that tie on the whole key are equivalent resonance forms (three for NO₃⁻ and CO₃²⁻,
 two for O₃ and benzene). Results are grouped as:
@@ -72,10 +72,16 @@ two for O₃ and benzene). Results are grouped as:
 - **best**: the minimum under the policy;
 - **alternatives**: also correct under ACCEPT_BOTH (the octet forms when the best set expands);
 - **acceptable**: the same Σ|FC| and ΣFC² as the best, but charge on a less electronegative atom;
+- **expanded**: more electrons past an octet than the best, without need. Under OCTET_FIRST these
+  often have smaller formal charges than the best, so the feedback never blames their charges;
 - **minor**: other valid structures within two units of Σ|FC|.
 
-Searches stop after 200 000 bond-order assignments; only large free-build drawings reach that,
-and Check then says the drawing is too large.
+A ring of expandable atoms (S₈) has millions of valid structures, so the search for the best ones
+abandons a branch as soon as its finished atoms rank below the best found. Each search also stops
+after a million steps or 5000 structures. If that cuts the search for the best structures short,
+Check and Show answer say the drawing is too large rather than risk a wrong verdict; if it only
+shortens the list of lesser forms, the verdict is unaffected, because Check ranks a drawing by its
+own formal charges and octets.
 
 ### Expanded octets (`OctetPolicy.ts`)
 
@@ -101,7 +107,7 @@ Incomplete octets are never forced to an octet: BF₃ keeps boron at six because
 
 Drawings are compared by graph isomorphism (colour refinement, then backtracking), so atom order
 and position never matter. Check reports the first problem in order: wrong atoms, an incomplete
-drawing, a different skeleton, then where the finished structure ranks. Free build compares a
+drawing, a different skeleton, an odd electron on the wrong atom, then where the finished structure ranks. Free build compares a
 drawing with the best structures on its own skeleton. In the Challenge a correct answer is a best
 structure or a policy alternative.
 
@@ -125,7 +131,8 @@ multiple bond counts once), its lone pairs, and one for an unpaired electron, so
 bent. The steric number gives the electron geometry and the lone-pair count the molecular shape
 (AXₙEₘ). Lone pairs sit equatorial in a trigonal bipyramid (seesaw, T-shaped, linear) and trans in
 an octahedron (square planar). Angles are given as the ideal value, or "a little under" it when
-lone pairs squeeze them.
+lone pairs squeeze them. One unpaired electron repels less than a pair, so where it is the only
+nonbonding domain the angle is given as "more than" the ideal (NO₂ 134°, against 115° in NO₂⁻).
 
 ## Simplifications and assumptions
 

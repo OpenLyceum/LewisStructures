@@ -3,7 +3,9 @@
  *
  * VSEPR geometry from a finished Lewis structure. Each atom bonded to two or more others is a
  * centre; its electron domains are its bonded neighbours (a multiple bond counts once) plus its lone
- * pairs, plus one for an unpaired electron (so NO₂ comes out bent). The steric number fixes the
+ * pairs, plus one for an unpaired electron (so NO₂ comes out bent). One electron repels less than a
+ * pair, so where it is the only nonbonding domain the bonds spread past the ideal angle instead of
+ * closing up (NO₂ 134°, against 115° in NO₂⁻). The steric number fixes the
  * electron geometry and the number of lone pairs the molecular geometry, in AXₙEₘ notation.
  *
  * `idealDirections` places the domains on the textbook polyhedron for the 3D preview. Lone pairs
@@ -29,9 +31,19 @@ type MolecularGeometry =
   | "squarePyramidal"
   | "squarePlanar";
 
-/** Ideal bond angles as shown to students: exact where the geometry fixes them, "<" where lone pairs squeeze them. */
+/** Ideal bond angles as shown to students: exact where the geometry fixes them, "<" where lone pairs squeeze them, ">" beside a lone electron. */
 export type AngleText =
-  "180" | "120" | "lessThan120" | "109.5" | "lessThan109.5" | "90And120" | "lessThan90And120" | "lessThan90" | "90";
+  | "180"
+  | "120"
+  | "lessThan120"
+  | "moreThan120"
+  | "109.5"
+  | "lessThan109.5"
+  | "moreThan109.5"
+  | "90And120"
+  | "lessThan90And120"
+  | "lessThan90"
+  | "90";
 
 export type VseprCenter = {
   readonly atom: number;
@@ -71,6 +83,9 @@ const SHAPES: Record<string, [MolecularGeometry, AngleText]> = {
   "6/2": ["squarePlanar", "90"],
 };
 
+/** Angles, by steric number, when a single unpaired electron is the only nonbonding domain. */
+const LONE_ELECTRON_ANGLES: Record<number, AngleText> = { 3: "moreThan120", 4: "moreThan109.5" };
+
 /** The VSEPR description of every atom with two or more bonded neighbours. */
 export function vseprCenters(data: StructureData): VseprCenter[] {
   const neighbors = neighborLists(data);
@@ -87,6 +102,7 @@ export function vseprCenters(data: StructureData): VseprCenter[] {
     if (!(electronGeometry && shape)) {
       return;
     }
+    const loneElectron = atom.lonePairs === 0 && atom.unpaired === 1;
     centers.push({
       atom: i,
       bonded,
@@ -95,7 +111,7 @@ export function vseprCenters(data: StructureData): VseprCenter[] {
       notation: `AX${bonded.length}${nonbonding === 0 ? "" : nonbonding === 1 ? "E" : `E${nonbonding}`}`,
       electronGeometry,
       molecularGeometry: shape[0],
-      angles: shape[1],
+      angles: (loneElectron ? LONE_ELECTRON_ANGLES[stericNumber] : undefined) ?? shape[1],
     });
   });
   return centers;

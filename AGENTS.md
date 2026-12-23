@@ -28,7 +28,7 @@ decisions: [`doc/implementation-notes.md`](doc/implementation-notes.md).
   MINIMIZE_FORMAL_CHARGE. Every policy agrees where expansion is unavoidable.
 - **Ranking order is Σ|FC|, ΣFC², then ΣFC·χ.** ΣFC² is what makes azide N=N=N; the
   electronegativity term is what puts SCN⁻'s charge on N. Odd electrons go on the least
-  electronegative non-H atom.
+  electronegative non-H atom that has room.
 - **The board is one focus stop.** Keys live in `LewisStructuresHotkeyData`; the unpaired electron
   is **D** (the help dialog has no U icon) and Undo/Redo rows are drawn by hand (no Ctrl icon).
 - **Atoms are compared by graph isomorphism**, never by index or position (`moleculeGraph.ts`).
@@ -83,6 +83,7 @@ decisions: [`doc/implementation-notes.md`](doc/implementation-notes.md).
 | `tests/challenge/ChallengeModel.test.ts` | Rounds, hints and scoring |
 | `tests/memory-leak.test.ts` | Disposal of nodes created and removed at runtime |
 | `tests/browser/keyboard.spec.ts` | Keyboard-only Playwright passes (`npx playwright test tests/browser`) |
+| `tests/browser/feedback.spec.ts` | Spoken results, language change, `gameLevels`, locked drawing, round focus |
 | `tests/fuzz/fuzz.spec.ts` | Template-owned pointer + keyboard fuzz |
 
 ## Compliance carve-outs

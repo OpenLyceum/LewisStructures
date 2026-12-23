@@ -16,7 +16,8 @@ export type OutcomeText = {
   readonly good: boolean | null;
 };
 
-export function describeOutcome(outcome: CheckOutcome, species: Species | null): OutcomeText {
+/** @param spoken - write the formula for a screen reader instead of with subscript markup */
+export function describeOutcome(outcome: CheckOutcome, species: Species | null, spoken = false): OutcomeText {
   const strings = StringManager.getInstance().getCommonStrings().feedback;
   switch (outcome.kind) {
     case "empty":
@@ -31,7 +32,7 @@ export function describeOutcome(outcome: CheckOutcome, species: Species | null):
       }
       return {
         text: StringUtils.fillIn(strings.wrongAtomsPatternStringProperty.value, {
-          formula: species?.formula ?? "",
+          formula: (spoken ? species?.spokenFormula : species?.formula) ?? "",
           details: parts.join(" "),
         }),
         good: false,
@@ -58,6 +59,13 @@ export function describeOutcome(outcome: CheckOutcome, species: Species | null):
       return { text: strings.alternativeStringProperty.value, good: true };
     case "acceptable":
       return { text: strings.acceptableStringProperty.value, good: null };
+    case "oddElectron":
+      return {
+        text: StringUtils.fillIn(strings.oddElectronPatternStringProperty.value, { element: outcome.element }),
+        good: null,
+      };
+    case "expanded":
+      return { text: strings.expandedStringProperty.value, good: null };
     case "minor":
       return { text: strings.minorStringProperty.value, good: null };
     case "notBest":
